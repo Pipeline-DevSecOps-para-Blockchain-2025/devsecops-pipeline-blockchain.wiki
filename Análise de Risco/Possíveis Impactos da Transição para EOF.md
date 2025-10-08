@@ -2,7 +2,7 @@
 
 O EVM Object Format (EOF) é um conjunto de propostas (EIPs) que definem um novo formato de bytecode para os Smarts Contracts da Ethereum radicalmente diferente do formato atual. O novo formato abandona a simplicidade original da EVM [[1]][eof-upgrade-explained], em que o contratos eram apenas uma sequência de opcodes, e trás estruturas rígidas e restritas para o que pode ser distribuído na Blockchain. Em especial, o EOF trás versionamento explícito do bytecode ([EIP-3540][EIP-3540]), separação entre instruções e dados ([EIP-7480][EIP-7480]), divisão entre seções de código ([EIP-4750][EIP-4750]), saltos estáticos ([EIP-4200][EIP-4200], [EIP-6206][EIP-6206]), e instruções especializadas ([EIP-7620][EIP-7620], [EIP-7069][EIP-7069], [EIP-5920][EIP-5920]), que permitem um entendimento melhor do [fluxo de controle][cfg] do bytecode antes mesmo que ele seja executado.
 
-A vantagem do EOF não é só de permitir melhores análises estáticas, mas em exigir algumas elas. No caso, código em EOF é verificado em tempo de *deploy* ([EIP-3670][EIP-3670], [EIP-5450][EIP-5450]), o que garante que algumas classes de bugs sejam completamente evitadas (como [stack overflows e underflows][EIP-5450]) e evita verificações redundantes em cada execução do *runtime*. Por conta disso, EOF é considerado mais seguro e mais eficiente que o bytecode tradicional, apesar de ser ter um deploy mais complexo e set menos flexível em runtime. Todo contrato EOF inicia com o byte 0xEF, reservado desde da EVM London de 2021 ([EIP-3541][EIP-3541]).
+A vantagem do EOF não é só de permitir melhores análises estáticas, mas em exigir algumas elas. No caso, código em EOF é verificado em tempo de *deploy* ([EIP-3670][EIP-3670], [EIP-5450][EIP-5450]), o que garante que algumas classes de bugs sejam completamente evitadas (como [stack overflows e underflows][EIP-5450]) e evita verificações redundantes em cada execução do *runtime*. Por conta disso, EOF é considerado mais seguro e mais eficiente que o bytecode tradicional, apesar de ser ter um deploy mais complexo e set menos flexível em runtime. Todo contrato EOF inicia com o byte 0xEF, reservado desde da EVM London de 2021 ([EIP-3541][EIP-3541]), e apenas esses contratos são validados com as restrições do EOF. Os demais contratos continuam funcionando como antes.
 
 Todas as propostas relacionadas ao EOF podem ser vistas no [meta EIP-7692][EIP-7692].
 
@@ -22,7 +22,7 @@ Todas as propostas relacionadas ao EOF podem ser vistas no [meta EIP-7692][EIP-7
 [EIP-3541]: https://eips.ethereum.org/EIPS/eip-3541 "EIP-3541: Reject new contract code starting with the 0xEF byte"
 [EIP-7692]: https://eips.ethereum.org/EIPS/eip-7692 "EIP-7692: EVM Object Format (EOFv1) Meta"
 
-## Timeline
+## Data de Lançamento
 
 O EOF foi idealizado quando a Ethereum ainda seguia o modelo *proof-of-work* ([EIP-3540 de 2021][EIP-3540]) e era planejado entrar em atividade a partir de 2023 ou 2024 [[1]][eof-upgrade-explained] [[2]][cancun-upgrade], mas foi sendo adiado por conta do [*merge*][the-merge] e a introdução do [*protodanksharding*][understanding-decun]. A implementação do EOF nas testnets foi replanejada para o [começo de 2025][ethereum-object-format], sendo depois removido da Pectra e Fusaka ([Ethereum Removes EVM Object Format from Fusaka Upgrade][ethereum-removes-eof]). A próxima oportunidade será a partir de março de 2026, porém as propostas parecem ter estagnado com o tempo.
 
@@ -57,7 +57,7 @@ As ferramentas DAST em geral não são afetadas, já que os métodos de interaç
 - [Echidna][echidna]: contratos (re)compilados antes da execução, risco baixo.
 - [Foundry Fuzzing][foundry]: contratos (re)compilados antes da execução, risco baixo.
 - [Mythril (Simbólica)][mythril]: sem suporte para EOF, mas com comunidade ativa, risco médio.
-- [Manticore][manticore]: sem suporte para EOF, risco alto.
+- [Manticore][manticore]: sem suporte para EOF, sem implementação de features novas, risco alto.
 
 [echidna]: https://github.com/crytic/echidna "Echidna: A Fast Smart Contract Fuzzer"
 [foundry]: https://github.com/foundry-rs/foundry "Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust."
@@ -65,14 +65,18 @@ As ferramentas DAST em geral não são afetadas, já que os métodos de interaç
 
 ### SCA - Nenhum
 
-As ferramenta de SCA em geral analizam somente metadados ou listas de `import`s de código-fonte Solidity, que não vão sofrer alterações. Não é esperado nenhum tipo de impacto nesse caso.
+As ferramenta de SCA em geral analizam somente metadados, arquivos de configuração ou listas de `import`s de código-fonte Solidity, que não vão sofrer alterações. Não é esperado nenhum tipo de impacto nesse caso.
 
 ---
 
 ## Impacto Geral - Baixo
 
-A maioria das ferramentas de análise de segurança sofrerão pouco ou nenhum impacto com a mudança da Ethereum para EOF. Mesmo para as que serão afetadas diretamente, como no caso do Mythril, ainda não há nenhum indicativo que o formato deve ser aceito em um futuro próximo, portanto ainda têm tempo para as adaptações necessárias.
+A maioria das ferramentas de análise de segurança sofrerão pouco ou nenhum impacto com a mudança da Ethereum para EOF. Mesmo para as que serão afetadas diretamente, como no caso do Mythril, ainda não há nenhum indicativo que o formato deve ser aceito em um futuro próximo, portanto ainda têm tempo para as adaptações necessárias. Mesmo após o suporte para EOF ser habilitado, o formato antigo ainda vai continuar sendo válido e as ferramentas antigas devem continuar funcionando.
 
 Dentre todas as ferramentas observadas, apenas `solc` e `hardhat` têm suporte experimental para EOF, mas elas não são usadas para análise de segurança. Forge também teve uma suporte inicial para EOF, mas [acabou sendo removido na versão 1.3.0][eof-support-removed].
 
 [eof-support-removed]: https://github.com/foundry-rs/foundry/issues/10945#issuecomment-3045062479 "upcoming v1.3.0, EOF support removed"
+
+<!-- MELHORIAS FUTURAS: -->
+<!-- Concordo com a conclusão que a EOF não sera implementado em um futuro proximo, mas no texto poderia ter sido mais explicito como no artigo "Why I am against EOF in Pectra" -->
+<!-- Também lavantar a questão da comunidade que são a favor ou contra e do pq dessa ideia ainda não morrer e ser ainda considerado nas futuras atualizações. -->
