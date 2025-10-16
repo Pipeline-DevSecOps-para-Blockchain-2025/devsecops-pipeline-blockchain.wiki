@@ -1,3 +1,5 @@
+<!-- # Matriz de Responsabilidade (RACI) -->
+
 | Entregável / Fase | Gerente de <br/> Projeto | Especialista em <br/> Segurança | Especialista em <br/> Desenvolvimento Blockchain | Especialista em <br/> DevOps | Mentores |
 | :------------------------------- | :-: | :-: | :-: | :-: | :-: |
 | Prospecção de Ferramentas        |  C  |  A  |  C  |  C  |  C  |

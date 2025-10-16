@@ -1,3 +1,5 @@
+<!-- # Possíveis Impactos da Transição para EOF -->
+
 ## Definição do EVM Object Format (EOF)
 
 O EVM Object Format (EOF) é um conjunto de propostas (EIPs) que definem um novo formato de bytecode para os Smarts Contracts da Ethereum radicalmente diferente do formato atual. O novo formato abandona a simplicidade original da EVM [[1]][eof-upgrade-explained], em que o contratos eram apenas uma sequência de opcodes, e trás estruturas rígidas e restritas para o que pode ser distribuído na Blockchain. Em especial, o EOF trás versionamento explícito do bytecode ([EIP-3540][EIP-3540]), separação entre instruções e dados ([EIP-7480][EIP-7480]), divisão entre seções de código ([EIP-4750][EIP-4750]), saltos estáticos ([EIP-4200][EIP-4200], [EIP-6206][EIP-6206]), e instruções especializadas ([EIP-7620][EIP-7620], [EIP-7069][EIP-7069], [EIP-5920][EIP-5920]), que permitem um entendimento melhor do [fluxo de controle][cfg] do bytecode antes mesmo que ele seja executado.
