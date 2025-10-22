@@ -6,6 +6,7 @@ Welcome to the devsecops-pipeline-blockchain wiki!
 
 # Gerenciamento do Projeto
 
+- [Stack de Tecnologia do Projeto](./Stack-de-Tecnologia-do-Projeto)
 - [Matriz de Responsabilidade](./Matriz-de-Responsabilidade-(RACI))
 
 # Análise de Risco
