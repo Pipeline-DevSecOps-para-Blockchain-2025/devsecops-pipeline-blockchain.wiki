@@ -70,10 +70,10 @@ A análise estática de código é fundamental para identificar vulnerabilidades
 
 ### Ferramentas SAST Pré-selecionadas
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal |
-|----------|----------|----------|----------|----------|----------|----------|----------|
-| **Mythril** | SAST / DAST | Altíssima | Sim | Sim, pouco ativa | Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
-| **Slither** | SAST | Altíssima | Sim | Sim, muito ativa | AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
+|----------|----------|----------|----------|
+| **Mythril** | Categoria: SAST / DAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, pouco ativa <br/> Licença: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
+| **Slither** | Categoria: SAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
 
 ### Análise Detalhada das Ferramentas SAST
 
@@ -153,9 +153,9 @@ As seguintes ferramentas foram avaliadas mas não atenderam aos critérios de se
 | **ShiftLeft Scan** | Oferece uma maneira muito rápida de obter uma análise de segurança abrangente para projetos que usam linguagens populares como Java, Python, Go, etc. | Incompatível com Solidity/EVM |
 | **SonarCloud** | Ideal para equipes que querem uma plataforma de análise poderosa sem o custo de gerenciamento de infraestrutura. Integração perfeita com GitHub, Bitbucket, etc. | Incompatível com Solidity/EVM |
 | **VisualCodeGrepper (VCG)** | É conceitualmente simples de entender, pois opera como um "grep" com foco em segurança. | O projeto não recebe atualizações há muitos anos. Além disso, sua abordagem baseada em regex, assim como a do Graudit, é incapaz de entender o contexto do código, levando a uma taxa altíssima de falsos positivos/negativos e à incapacidade de detectar vulnerabilidades lógicas complexas. |
-| **Sonar.cxx (Plugin)** | Análise de Alta Qualidade para C++ ;Ótima para ecossistema (C/C++ e Objective-C). | Incompatível com Solidity/EVM |
+| **Sonar.cxx (Plugin)** | Análise de Alta Qualidade para C++; Ótima para ecossistema (C/C++ e Objective-C). | Incompatível com Solidity/EVM |
 | **AuditHub** | O maior atrativo é a conveniência. Em vez de configurar, integrar e manter múltiplas ferramentas open-source (Slither, Echidna, Mythril), o AuditHub oferece uma solução "plug-and-play". | Por ser uma solução comercial e de código fechado, você não tem visibilidade total sobre como as análises são feitas, quais versões das ferramentas base (se houver) estão sendo usadas, ou como o motor de "IA" realmente funciona. Além disso, a dependência de um fornecedor terceiro e os custos associados podem ser um fator limitante. |
-| **MythX** | A combinação de múltiplas técnicas de análise em um único serviço permite que o MythX detecte uma gama mais ampla e profunda de vulnerabilidades do que qualquer ferramenta individual. | O motor de análise do MythX é de código fechado e o serviço é pago (com um plano gratuito limitado). |
+| **MythX** | A combinação de múltiplas técnicas de análise em um único serviço permite que o MythX detecte uma gama mais ampla e profunda de vulnerabilidades do que qualquer ferramenta individual. | O serviço não funciona mais, além de ter caráter fechado e pago (com plano gratuito limitado). |
 | **HoneyBadger** | A detecção de contratos fraudulentos é um problema de segurança relevante no ecossistema. A ferramenta aplica análise simbólica para encontrar caminhos de código que parecem ser "isca". | O principal problema é que esta ferramenta não serve para auditar a segurança do *seu próprio* código em desenvolvimento. Ela foi projetada para analisar contratos de terceiros em busca de características de fraude. Além disso, como as outras ferramentas de pesquisa, o projeto está inativo. |
 | **Vandal** | A abordagem de descompilação permite uma análise mais estrutural e menos propensa a erros do que a simples correspondência de padrões no bytecode. É uma técnica poderosa. | Vandal é um framework de pesquisa, não uma ferramenta de produção "plug-and-play". Não é mantido e sua complexidade o torna inadequado para integração direta em um pipeline de CI/CD em comparação com alternativas modernas. |
 | **OSTE Meta Scanner** | Para um ambiente com muitas linguagens e ferramentas, um orquestrador pode, em teoria, simplificar o processo de escaneamento. | Abstração Desnecessária e Baixa Atividade |
@@ -186,21 +186,22 @@ O fuzzing gera automaticamente entradas aleatórias ou semi-aleatórias para tes
 
 ### Ferramentas de Fuzzing Identificadas
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal |
-|----------|----------|----------|----------|----------|----------|----------|----------|
-| **CI Fuzz CLI** | DAST (Fuzzing) | Nenhuma | Inf. não encontado | Inf. não Encontrado | Not specified | De acordo com informações levatadas no site e github: Simplifica a adoção de fuzzing para encontrar bugs de memória (buffer overflows, use-after-free) e crashes em linguagens compiladas. | Incompatível com Solidity/EVM |
-| **ConFuzzius** | DAST (Fuzzing Híbrido / Concólico) | Alta | Sim | Não | MIT | A combinação de técnicas é academicamente muito interessante e, em teoria, mais eficiente para encontrar bugs profundos do que o fuzzing puramente aleatório. | ConFuzzius foi o resultado de um projeto de pesquisa, não uma ferramenta construída para produção. Como tal, não é mantido, é difícil de configurar e não é robusto o suficiente para ser integrado em um pipeline de CI/CD. |
-| **ContractFuzzer** | DAST (Fuzzing) | Alta | Sim | Não | GPL-3.0 | Introduziu a ideia de testar dinamicamente os contratos com entradas semi-aleatórias como um método eficaz para encontrar bugs, uma abordagem que evoluiu significativamente desde então. | ContractFuzzer representa a primeira geração de fuzzing. As ferramentas modernas como Echidna e Foundry Fuzz usam property-based fuzzing, que é um paradigma muito mais poderoso. Em vez de apenas procurar por crashes, elas verificam se o contrato viola *regras de negócio* (invariantes) definidas pelo desenvolvedor, o que é infinitamente mais eficaz para encontrar bugs de lógica complexos. |
-| **Echidna** | DAST (Fuzzing / Property-Based Testing) | Altíssima | Sim | Sim, muito ativa | AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
-| **Foundry Fuzzing** | DAST (Fuzzing) | Altíssima | Sim | Sim, muito ativa | Apache-2.0 / MIT | Perfeitamente integrado ao framework Foundry. | mbora poderoso, ele é mais focado em testes de fuzz "sem estado" ou com estado simples. |
-| **Harvey** | DAST (Fuzzing) | Alta | Sim | Não | GPL-3.0 | Em teoria, sua abordagem guiada pode ser mais eficiente para descobrir vulnerabilidades do que o fuzzing puramente aleatório, pois foca a energia em explorar novos caminhos de código em vez de testar repetidamente os mesmos caminhos óbvios. | Harvey é um protótipo de pesquisa, não uma ferramenta de produção mantida. O repositório está parado há anos. |
-| **sFuzz** | DAST (Fuzzing) | Alta | Sim | Não | GPL-3.0 | A pesquisa por trás do sFuzz focou em como tornar o fuzzing guiado mais rápido, o que é um desafio importante na área. | Assim como as outras ferramentas acadêmicas, sFuzz não é um produto mantido. É um artefato de pesquisa que demonstra um conceito, mas não é adequado para uso prático e contínuo em um ambiente de desenvolvimento. |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
+|----------|----------|----------|----------|
+| **CI Fuzz CLI** | Categoria: DAST (Fuzzing) <br/> Relevância: Nenhuma <br/> Open Source: Inf. não encontado <br/> Comunidade: Inf. não Encontrado <br/> Licença: Not specified | De acordo com informações levatadas no site e github: Simplifica a adoção de fuzzing para encontrar bugs de memória (buffer overflows, use-after-free) e crashes em linguagens compiladas. | Incompatível com Solidity/EVM |
+| **ConFuzzius** | Categoria: DAST (Fuzzing Híbrido / Concólico) <br/> Relevância: Alta <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: MIT | A combinação de técnicas é academicamente muito interessante e, em teoria, mais eficiente para encontrar bugs profundos do que o fuzzing puramente aleatório. | ConFuzzius foi o resultado de um projeto de pesquisa, não uma ferramenta construída para produção. Como tal, não é mantido, é difícil de configurar e não é robusto o suficiente para ser integrado em um pipeline de CI/CD. |
+| **ContractFuzzer** | Categoria: DAST (Fuzzing) <br/> Relevância: Alta <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: GPL-3.0 | Introduziu a ideia de testar dinamicamente os contratos com entradas semi-aleatórias como um método eficaz para encontrar bugs, uma abordagem que evoluiu significativamente desde então. | ContractFuzzer representa a primeira geração de fuzzing. As ferramentas modernas como Echidna e Foundry Fuzz usam property-based fuzzing, que é um paradigma muito mais poderoso. Em vez de apenas procurar por crashes, elas verificam se o contrato viola *regras de negócio* (invariantes) definidas pelo desenvolvedor, o que é infinitamente mais eficaz para encontrar bugs de lógica complexos. |
+| **Echidna** | Categoria: DAST (Fuzzing / Property-Based Testing) <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
+| **Foundry Fuzzing** | Categoria: DAST (Fuzzing) <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: Apache-2.0 / MIT | Perfeitamente integrado ao framework Foundry. | Embora poderoso, ele é mais focado em testes de fuzz "sem estado" ou com estado simples. |
+| **Harvey** | Categoria: DAST (Fuzzing) <br/> Relevância: Alta <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: GPL-3.0 | Em teoria, sua abordagem guiada pode ser mais eficiente para descobrir vulnerabilidades do que o fuzzing puramente aleatório, pois foca a energia em explorar novos caminhos de código em vez de testar repetidamente os mesmos caminhos óbvios. | Harvey é um protótipo de pesquisa, não uma ferramenta de produção mantida. O repositório está parado há anos. |
+| **sFuzz** | Categoria: DAST (Fuzzing) <br/> Relevância: Alta <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: GPL-3.0 | A pesquisa por trás do sFuzz focou em como tornar o fuzzing guiado mais rápido, o que é um desafio importante na área. | Assim como as outras ferramentas acadêmicas, sFuzz não é um produto mantido. É um artefato de pesquisa que demonstra um conceito, mas não é adequado para uso prático e contínuo em um ambiente de desenvolvimento. |
 
 ### Análise Simbólica
 
 A análise simbólica explora sistematicamente os caminhos de execução do smart contract, utilizando símbolos matemáticos para representar entradas.
 
 Nenhuma ferramenta de análise simbólica específica foi identificada na análise.
+<!-- Manticore, Mythril, HoneyBadger, ConFuzzius, Conkas? -->
 
 ### Análise Detalhada das Ferramentas DAST
 
@@ -234,7 +235,7 @@ Adequada para integração em pipelines open source. Suporte da comunidade dispo
 Perfeitamente integrado ao framework Foundry.
 
 **Principais Limitações:**
-mbora poderoso, ele é mais focado em testes de fuzz "sem estado" ou com estado simples.
+Embora poderoso, ele é mais focado em testes de fuzz "sem estado" ou com estado simples.
 
 **Observações Adicionais:**
 O fuzzing do Foundry não é uma ferramenta separada, mas uma funcionalidade profundamente integrada ao seu executor de testes, `forge test`.
@@ -255,9 +256,6 @@ Em teoria, sua abordagem guiada pode ser mais eficiente para descobrir vulnerabi
 
 **Principais Limitações:**
 Harvey é um protótipo de pesquisa, não uma ferramenta de produção mantida. O repositório está parado há anos.
-
-**Observações Adicionais:**
-Manticore não é uma ferramenta para iniciantes.
 
 **Recomendação de Uso:**
 Adequada para integração em pipelines open source. Prioritária para implementação. Utilizar em ambiente de testes antes do deploy.
@@ -402,9 +400,9 @@ Embora algumas ferramentas SCA tenham sido identificadas, elas apresentam limita
 
 ### Ferramentas SCA Avaliadas
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal |
-|----------|----------|----------|----------|----------|----------|----------|----------|
-| **Solução Customizada** | SCA | Altíssima | Não aplicável | Não aplicável | Custom (Livre para uso não-comercial) | Adaptado exatamente às nossas necessidades. | Requer desenvolvimento e manutenção de uma base de vulnerabilidades. |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
+|----------|----------|----------|----------|
+| **Solução Customizada** | Categoria: SCA <br/> Relevância: Altíssima <br/> Open Source: Não aplicável <br/> Comunidade: Não aplicável <br/> Licença: Custom (Livre para uso não-comercial) | Adaptado exatamente às nossas necessidades. | Requer desenvolvimento e manutenção de uma base de vulnerabilidades. |
 
 ### Componentes da Solução Customizada
 
@@ -420,17 +418,17 @@ Embora algumas ferramentas SCA tenham sido identificadas, elas apresentam limita
 
 | Ferramenta | Principais Vantagens | Principais Desvantagens |
 |------------|---------------------|------------------------|
-| **Snyk** | Para aplicações Node.js, Python, Java, etc., o Snyk é extremamente eficaz, rápido e fácil de integrar no CI/CD, oferecendo correções acionáveis. | ele não tem a capacidade de analisar o código Solidity dentro do pacote `@openzeppelin/contracts` e dizer: "Esta versão do `ERC721.sol` é vulnerável a reentrância". |
+| **Snyk** | Para aplicações Node.js, Python, Java, etc., o Snyk é extremamente eficaz, rápido e fácil de integrar no CI/CD, oferecendo correções acionáveis. | Ele não tem a capacidade de analisar o código Solidity dentro do pacote `@openzeppelin/contracts` e dizer: "Esta versão do `ERC721.sol` é vulnerável a reentrância". |
 | **Dependabot** | Para repositórios no GitHub, é a forma mais fácil e "sem atrito" de se manter atualizado e seguro em relação a vulnerabilidades em dependências de ecossistemas suportados. | A mesma limitação do Snyk se aplica aqui. O Dependabot fará um ótimo trabalho mantendo o `hardhat`, `ethers` e outras dependências de desenvolvimento seguras, mas ele não tem um banco de dados de vulnerabilidades para o código Solidity dentro de pacotes como `@openzeppelin/contracts`. |
 | **OWASP Dependency-Check** | É uma solução robusta e gratuita para projetos em Java, .NET, Ruby, Python, entre outros, que dependem do ecossistema de CVEs. | O modelo de vulnerabilidades de Solidity não se baseia em CVEs ou na NVD. As falhas são específicas do domínio da EVM e são catalogadas em locais como o SWC Registry. |
 | **Retire.js** | É muito bom no que faz, sendo uma ferramenta leve e eficaz para proteger a camada de apresentação de uma dApp. | A análise que o Retire.js faz é para o código JavaScript que roda no navegador do usuário. Não tem nenhuma conexão ou relevância para a segurança do código Solidity que é executado na EVM. |
 | **Safety 2** | Ótima para ecossistema (Python). | A ferramenta é construída para o ecossistema Python (PyPI) e não tem nenhuma funcionalidade para analisar dependências de Solidity ou interagir com o ecossistema de smart contracts. |
 | **Sonatype Nexus Lifecycle** | Para as empresas que a utilizam, oferece um controle extremamente granular sobre quais componentes de código aberto podem ser usados, com base em políticas de segurança, licença e qualidade. | Incompatível com Solidity/EVM |
 | **Dependency-Track** | É uma excelente ferramenta para ter uma visão unificada e contínua do inventário de componentes de software de uma organização e seus riscos associados. | Dependency-Track **não gera** o SBOM, ele o consome. Para usá-lo, você primeiro precisaria de uma outra ferramenta SCA capaz de analisar seu projeto Solidity e gerar um SBOM preciso. |
-| **OSS Index** | uma das fontes de dados mais completas sobre vulnerabilidades em pacotes de software de código aberto, alimentando muitas outras ferramentas de SCA. | Nosso objetivo é encontrar uma ferramenta de *análise* para integrar em nosso pipeline. |
+| **OSS Index** | Uma das fontes de dados mais completas sobre vulnerabilidades em pacotes de software de código aberto, alimentando muitas outras ferramentas de SCA. | Nosso objetivo é encontrar uma ferramenta de *análise* para integrar em nosso pipeline. |
 | **Mend Bolt** | Oferece uma maneira rápida de adicionar SCA a projetos no GitHub/Azure para as linguagens suportadas. | Assim como o Snyk e o Sonatype, é uma solução focada em ecossistemas de software tradicionais. |
 | **Local PHP Security Checker** | Ótima para ecossistema (PHP). | Incompatível com Solidity/EVM |
-| **LunaTrace by LunaSec** | Tenta ir além de simplesmente listar CVEs, oferecendo mais insights para ajudar na triagem. | Assim como Snyk, NPM Audit e Dependabot, sua análise se limita ao ecossistema JavaScript. |
+| **LunaTrace by LunaSec** | Tenta ir além de simplesmente listar CVEs, oferecendo mais insights para ajudar na triagem. | Assim como Snyk, NPM Audit e Dependabot, sua análise se limita a linguagens de programação maiores e de uso geral. |
 | **Horusec (realiza auditoria de dependências)** | Oferece um dashboard centralizado para visualizar os resultados de diferentes tipos de análise de segurança. | O módulo de SCA do Horusec enfrenta o mesmo problema de todas as outras ferramentas genéricas: ele foi construído para analisar manifestos de pacotes como `package.json` e `pom.xml`. Ele não possui um analisador ou uma base de dados de vulnerabilidades para as dependências de contratos Solidity. |
 
 
@@ -453,19 +451,19 @@ Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferram
 
 ### Ferramentas Complementares Identificadas
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal | Observações |
-|----------|----------|----------|----------|----------|----------|----------|----------|----------|
-| **Sec-helpers** | Coleção de Scripts | Nenhuma | Sim | Não | Unlicense | lguns scripts podem ser úteis para um pentester em uma tarefa específica. | Não foi projetado para ser uma ferramenta de análise automatizada para ser integrada em um pipeline de CI/CD | Parece ser uma coleção pessoal de scripts, não um projeto comunitário. |
-| **Securify v2.0** | SAST | Altíssima | Sim | Não | Apache-2.0 | Capaz de provar formalmente segurança de certas propriedades com regras em Datalog; possui boa precisão e baixo custo computacional. | Atualizações escassas; suporte limitado a versões novas do Solidity; pode gerar falsos positivos e requer contratos “flattened” (sem imports). | Ferramenta acadêmica sólida, ainda relevante em auditorias, mas não recebe updates constantes. Ideal para uso em pipelines de research ou validação de segurança de contratos legados. |
-| **Semgrep** | SAST | Média | Sim | Sim, muito ativa | LGPL-2.1 | Motor de regras extremamente rápido, customizável e moderno. | Menos detectores Solidity "out-of-the-box" que o Slither. | Sua principal força é a facilidade de escrever regras customizadas em um formato similar ao próprio código-fonte. Ele não faz uma análise profunda de fluxo de dados ou representação intermediária como o Slither, mas é excelente para encontrar "maus cheiros" (code smells), padrões de código inseguros e para reforçar guias de estilo de forma muito eficiente no pipeline de CI/CD. |
-| **SonarQube** | SAST | Baixa | Sim | Sim, muito ativa | LGPL-3.0 | Plataforma de qualidade de código completa com plugins de segurança. | Requer um plugin comunitário para Solidity; pode ser pesado de rodar. | A comunidade é ativa apenas para plataforma em geral e não para o ecossistema Solidity específico. Dependeriamos de Plugins não Oficiais |
-| **Horusec** | SAST | Média | Sim | Sim, muito ativa | Apache-2.0 | Simplifica a execução de múltiplos scanners em um projeto com diversas linguagens, unificando a saída e a gestão dos resultados. | Camada de Abstração Desnecessária;É melhor integrar as ferramentas escolhidas diretamente em nosso CI/CD para ter controle total sobre suas versões, configurações e saídas. | Horusec é uma ferramenta de orquestração de segurança de código aberto que busca e identifica vulnerabilidades. Ele não possui seu próprio motor de análise, mas sim integra e executa uma variedade de outras ferramentas SAST (como Slither, Bandit, etc.) e centraliza os resultados em um único dashboard. |
-| **Betterscan CE (Community Edition)** | SAST | Média | Sim | Sim, pouco ativa | Apache-2.0 | Não possui análise própria, mas pode ser configurado para executar ferramentas que suportam Solidity; Permite rodar múltiplos scanners com um único comando, o que pode ser conveniente para projetos poliglota. | Usar um orquestrador neste estágio nos distanciaria do controle fino da configuração, da análise detalhada da saída e da compreensão das nuances de cada ferramenta individual. | Betterscan CE é uma ferramenta que age como um "wrapper" ou orquestrador. Ela simplifica a execução de um conjunto de outras ferramentas de análise de código (como Semgrep, Gitleaks, Trivy) e ajuda a agregar os resultados. |
-| **HuskyCI** | SAST | Média | Sim | Sim, pouco ativa | Apache-2.0 | Permite que uma equipe de segurança gerencie a análise de múltiplos repositórios e linguagens a partir de um único ponto. | Similar ao Horusec e Betterscan, nosso objetivo é qualificar as ferramentas-fonte. | HuskyCI é uma plataforma open-source que orquestra a execução de vários linters e ferramentas de segurança em projetos. Poder ser em conjunto com o gitleaks para encontrar chaves expostas. |
-| **Solhint** | SAST - Linter | Altíssima | Sim | Sim, muito ativa | MIT | uma ferramenta indispensável para manter a qualidade e a higiene do código. | Seu propósito é diferente. Ele não foi projetado para verificar se a versão do `@openzeppelin/contracts` que você está usando tem uma vulnerabilidade conhecida. | Solhint é um linter de análise estática para Solidity. |
-| **Framework de Detecção baseado em GPT/LLM** | SAST (Análise via IA) | Altíssima | Não Aplicável | Sim, muito ativa | Não Aplicável | Diferente de scanners baseados em regras, um LLM pode, teoricamente, "entender" a intenção do código e encontrar falhas de lógica de negócio. Além disso, ele pode explicar a vulnerabilidade e sugerir correções de forma muito mais clara e contextualizada. | Esta tecnologia ainda está em sua infância para este caso de uso. Os LLMs podem "alucinar" e reportar falsos positivos com alta confiança, ou deixar passar vulnerabilidades óbvias (falsos negativos). A natureza não-determinística dos modelos torna difícil garantir resultados consistentes, o que é um problema para a integração em um pipeline de CI/CD que exige confiança e repetibilidade. | Esta categoria não se refere a uma única ferramenta, mas à abordagem emergente de usar Modelos de Linguagem Grandes (LLMs), como a tecnologia por trás do GPT-4, para analisar código Solidity em busca de vulnerabilidades. |
-| **NPM Audit** | SCA | Baixa | Sim | Sim, muito ativa | Artistic-2.0 | Por ser nativo do NPM, não requer instalação adicional e é trivial de executar. É uma primeira linha de defesa essencial para qualquer projeto baseado em Node.js. | ste é o ponto crucial. `npm audit` pode dizer se a sua versão do `hardhat` ou `ethers` tem uma vulnerabilidade JavaScript, o que é útil para a segurança do seu *ambiente de desenvolvimento*. No entanto, ele não tem conhecimento sobre o *código Solidity* dentro de pacotes como `@openzeppelin/contracts`. | Ferramenta integrado ao NPM |
-| **Trivy** | SCA | Nenhuma | Sim | Sim, muito ativa | Apache-2.0 | É extremamente fácil de instalar e usar, oferece resultados muito rápidos e suporta uma vasta gama de gerenciadores de pacotes e sistemas operacionais, tornando-se um padrão para a segurança de Cloud Native. | O universo do Trivy é o de pacotes de software tradicionais e suas respectivas bases de vulnerabilidades (NVD, CVEs). | Nenhuma |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal | Observações |
+|----------|----------|----------|----------|----------|
+| **Sec-helpers** | Categoria: Coleção de Scripts <br/> Relevância: Nenhuma <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: Unlicense | Alguns scripts podem ser úteis para um pentester em uma tarefa específica. | Não foi projetado para ser uma ferramenta de análise automatizada para ser integrada em um pipeline de CI/CD | Parece ser uma coleção pessoal de scripts, não um projeto comunitário. |
+| **Securify v2.0** | Categoria: SAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: Apache-2.0 | Capaz de provar formalmente segurança de certas propriedades com regras em Datalog; possui boa precisão e baixo custo computacional. | Atualizações escassas; suporte limitado a versões novas do Solidity; pode gerar falsos positivos e requer contratos “flattened” (sem imports). | Ferramenta acadêmica sólida, ainda relevante em auditorias, mas não recebe updates constantes. Ideal para uso em pipelines de research ou validação de segurança de contratos legados. |
+| **Semgrep** | Categoria: SAST <br/> Relevância: Média <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: LGPL-2.1 | Motor de regras extremamente rápido, customizável e moderno. | Menos detectores Solidity "out-of-the-box" que o Slither. | Sua principal força é a facilidade de escrever regras customizadas em um formato similar ao próprio código-fonte. Ele não faz uma análise profunda de fluxo de dados ou representação intermediária como o Slither, mas é excelente para encontrar "maus cheiros" (code smells), padrões de código inseguros e para reforçar guias de estilo de forma muito eficiente no pipeline de CI/CD. |
+| **SonarQube** | Categoria: SAST <br/> Relevância: Baixa <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: LGPL-3.0 | Plataforma de qualidade de código completa com plugins de segurança. | Requer um plugin comunitário para Solidity; pode ser pesado de rodar. | A comunidade é ativa apenas para plataforma em geral e não para o ecossistema Solidity específico. Dependeriamos de plugins não Oficiais |
+| **Horusec** | Categoria: SAST <br/> Relevância: Média <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: Apache-2.0 | Simplifica a execução de múltiplos scanners em um projeto com diversas linguagens, unificando a saída e a gestão dos resultados. | Camada de abstração desnecessária; É melhor integrar as ferramentas escolhidas diretamente em nosso CI/CD para ter controle total sobre suas versões, configurações e saídas. | Horusec é uma ferramenta de orquestração de segurança de código aberto que busca e identifica vulnerabilidades. Ele não possui seu próprio motor de análise, mas sim integra e executa uma variedade de outras ferramentas SAST (como Slither, Bandit, etc.) e centraliza os resultados em um único dashboard. |
+| **Betterscan CE (Community Edition)** | Categoria: SAST <br/> Relevância: Média <br/> Open Source: Sim <br/> Comunidade: Sim, pouco ativa <br/> Licença: Apache-2.0 | Não possui análise própria, mas pode ser configurado para executar ferramentas que suportam Solidity; Permite rodar múltiplos scanners com um único comando, o que pode ser conveniente para projetos poliglota. | Usar um orquestrador neste estágio nos distanciaria do controle fino da configuração, da análise detalhada da saída e da compreensão das nuances de cada ferramenta individual. | Betterscan CE é uma ferramenta que age como um "wrapper" ou orquestrador. Ela simplifica a execução de um conjunto de outras ferramentas de análise de código (como Semgrep, Gitleaks, Trivy) e ajuda a agregar os resultados. |
+| **HuskyCI** | Categoria: SAST <br/> Relevância: Média <br/> Open Source: Sim <br/> Comunidade: Sim, pouco ativa <br/> Licença: Apache-2.0 | Permite que uma equipe de segurança gerencie a análise de múltiplos repositórios e linguagens a partir de um único ponto. | Similar ao Horusec e Betterscan, nosso objetivo é qualificar as ferramentas-fonte. | HuskyCI é uma plataforma open-source que orquestra a execução de vários linters e ferramentas de segurança em projetos. Poder ser em conjunto com o gitleaks para encontrar chaves expostas. |
+| **Solhint** | Categoria: SAST - Linter <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: MIT | Uma ferramenta indispensável para manter a qualidade e a higiene do código. | Seu propósito é diferente. Ele não foi projetado para verificar se a versão do `@openzeppelin/contracts` que você está usando tem uma vulnerabilidade conhecida. | Solhint é um linter de análise estática para Solidity. |
+| **Framework de Detecção baseado em GPT/LLM** | Categoria: SAST (Análise via IA) <br/> Relevância: Altíssima <br/> Open Source: Não Aplicável <br/> Comunidade: Sim, muito ativa <br/> Licença: Não Aplicável | Diferente de scanners baseados em regras, um LLM pode, teoricamente, "entender" a intenção do código e encontrar falhas de lógica de negócio. Além disso, ele pode explicar a vulnerabilidade e sugerir correções de forma muito mais clara e contextualizada. | Esta tecnologia ainda está em sua infância para este caso de uso. Os LLMs podem "alucinar" e reportar falsos positivos com alta confiança, ou deixar passar vulnerabilidades óbvias (falsos negativos). A natureza não-determinística dos modelos torna difícil garantir resultados consistentes, o que é um problema para a integração em um pipeline de CI/CD que exige confiança e repetibilidade. | Esta categoria não se refere a uma única ferramenta, mas à abordagem emergente de usar Modelos de Linguagem Grandes (LLMs), como a tecnologia por trás do GPT-4, para analisar código Solidity em busca de vulnerabilidades. |
+| **NPM Audit** | Categoria: SCA <br/> Relevância: Baixa <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: Artistic-2.0 | Por ser nativo do NPM, não requer instalação adicional e é trivial de executar. É uma primeira linha de defesa essencial para qualquer projeto baseado em Node.js. | Este é o ponto crucial. `npm audit` pode dizer se a sua versão do `hardhat` ou `ethers` tem uma vulnerabilidade JavaScript, o que é útil para a segurança do seu *ambiente de desenvolvimento*. No entanto, ele não tem conhecimento sobre o *código Solidity* dentro de pacotes como `@openzeppelin/contracts`. | Ferramenta integrado ao NPM |
+| **Trivy** | Categoria: SCA <br/> Relevância: Nenhuma <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: Apache-2.0 | É extremamente fácil de instalar e usar, oferece resultados muito rápidos e suporta uma vasta gama de gerenciadores de pacotes e sistemas operacionais, tornando-se um padrão para a segurança de Cloud Native. | O universo do Trivy é o de pacotes de software tradicionais e suas respectivas bases de vulnerabilidades (NVD, CVEs). | Nenhuma |
 
 ### Análise das Ferramentas Complementares
 
@@ -483,7 +481,7 @@ Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferram
 
 **SonarQube**
 - **Função**: Plataforma de qualidade de código completa com plugins de segurança.
-- **Aplicação**: A comunidade é ativa apenas para plataforma em geral e não para o ecossistema Solidity específico. Dependeriamos de Plugins não Oficiais
+- **Aplicação**: A comunidade é ativa apenas para plataforma em geral e não para o ecossistema Solidity específico. Dependeriamos de plugins não Oficiais
 - **Licença**: LGPL-3.0
 
 **Horusec**
@@ -504,7 +502,7 @@ Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferram
 #### SAST - Linter
 
 **Solhint**
-- **Função**: uma ferramenta indispensável para manter a qualidade e a higiene do código.
+- **Função**: Uma ferramenta indispensável para manter a qualidade e a higiene do código.
 - **Aplicação**: Solhint é um linter de análise estática para Solidity.
 - **Licença**: MIT
 
@@ -518,7 +516,7 @@ Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferram
 #### Coleção de Scripts
 
 **Sec-helpers**
-- **Função**: lguns scripts podem ser úteis para um pentester em uma tarefa específica.
+- **Função**: Alguns scripts podem ser úteis para um pentester em uma tarefa específica.
 - **Aplicação**: Parece ser uma coleção pessoal de scripts, não um projeto comunitário.
 - **Licença**: Unlicense
 
@@ -553,12 +551,12 @@ A toolchain principal foi selecionada para fornecer cobertura abrangente de segu
 
 ### Ferramentas da Toolchain Principal
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal |
-|----------|----------|----------|----------|----------|----------|----------|----------|
-| **Manticore** | DAST (Análise Simbólica / Concólica) | Altíssima | Sim | Sim, muito ativa | AGPL-3.0 | Por ser uma API Python, permite a criação de scripts de análise altamente personalizados. | Manticore não é uma ferramenta para iniciantes. |
-| **Echidna** | DAST (Fuzzing / Property-Based Testing) | Altíssima | Sim | Sim, muito ativa | AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
-| **Slither** | SAST | Altíssima | Sim | Sim, muito ativa | AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
-| **Mythril** | SAST / DAST | Altíssima | Sim | Sim, pouco ativa | Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
+|----------|----------|----------|----------|
+| **Manticore** | Categoria: DAST (Análise Simbólica / Concólica) <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: AGPL-3.0 | Por ser uma API Python, permite a criação de scripts de análise altamente personalizados. | Manticore não é uma ferramenta para iniciantes. |
+| **Echidna** | Categoria: DAST (Fuzzing / Property-Based Testing) <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
+| **Slither** | Categoria: SAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
+| **Mythril** | Categoria: SAST / DAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Sim, pouco ativa <br/> Licença: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
 
 #### Análise Individual das Ferramentas
 
@@ -640,10 +638,10 @@ As seguintes ferramentas foram identificadas como complementares à toolchain pr
 
 ### Ferramentas Complementares Recomendadas
 
-| Ferramenta | Categoria | Relevância | Open Source | Comunidade | Licença | Vantagem Principal | Desvantagem Principal | Observações |
-|----------|----------|----------|----------|----------|----------|----------|----------|----------|
-| **Horusec** | SAST | Média | Sim | Sim, muito ativa | Apache-2.0 | Simplifica a execução de múltiplos scanners em um projeto com diversas linguagens, unificando a saída e a gestão dos resultados. | Camada de Abstração Desnecessária;É melhor integrar as ferramentas escolhidas diretamente em nosso CI/CD para ter controle total sobre suas versões, configurações e saídas. | Horusec é uma ferramenta de orquestração de segurança de código aberto que busca e identifica vulnerabilidades. Ele não possui seu próprio motor de análise, mas sim integra e executa uma variedade de outras ferramentas SAST (como Slither, Bandit, etc.) e centraliza os resultados em um único dashboard. |
-| **Securify v2.0** | SAST | Altíssima | Sim | Não | Apache-2.0 | Capaz de provar formalmente segurança de certas propriedades com regras em Datalog; possui boa precisão e baixo custo computacional. | Atualizações escassas; suporte limitado a versões novas do Solidity; pode gerar falsos positivos e requer contratos “flattened” (sem imports). | Ferramenta acadêmica sólida, ainda relevante em auditorias, mas não recebe updates constantes. Ideal para uso em pipelines de research ou validação de segurança de contratos legados. |
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal | Observações |
+|----------|----------|----------|----------|----------|
+| **Horusec** | Categoria: SAST <br/> Relevância: Média <br/> Open Source: Sim <br/> Comunidade: Sim, muito ativa <br/> Licença: Apache-2.0 | Simplifica a execução de múltiplos scanners em um projeto com diversas linguagens, unificando a saída e a gestão dos resultados. | Camada de Abstração Desnecessária;É melhor integrar as ferramentas escolhidas diretamente em nosso CI/CD para ter controle total sobre suas versões, configurações e saídas. | Horusec é uma ferramenta de orquestração de segurança de código aberto que busca e identifica vulnerabilidades. Ele não possui seu próprio motor de análise, mas sim integra e executa uma variedade de outras ferramentas SAST (como Slither, Bandit, etc.) e centraliza os resultados em um único dashboard. |
+| **Securify v2.0** | Categoria: SAST <br/> Relevância: Altíssima <br/> Open Source: Sim <br/> Comunidade: Não <br/> Licença: Apache-2.0 | Capaz de provar formalmente segurança de certas propriedades com regras em Datalog; possui boa precisão e baixo custo computacional. | Atualizações escassas; suporte limitado a versões novas do Solidity; pode gerar falsos positivos e requer contratos “flattened” (sem imports). | Ferramenta acadêmica sólida, ainda relevante em auditorias, mas não recebe updates constantes. Ideal para uso em pipelines de research ou validação de segurança de contratos legados. |
 
 #### Estratégia de Implementação Complementar
 
@@ -692,7 +690,7 @@ As ferramentas SCA disponíveis têm baixa relevância para smart contracts. Rec
 
 **Fluxo de Processamento:**
 1. Source Code Analysis → Dependency Mapper → Vulnerability Scanner
-2. Vulnerability Scanner → Risk Assessment → Remediation Suggestions  
+2. Vulnerability Scanner → Risk Assessment → Remediation Suggestions
 3. Risk Assessment → Report Generator
 
 #### Cronograma de Desenvolvimento
@@ -740,4 +738,3 @@ As ferramentas SCA disponíveis têm baixa relevância para smart contracts. Rec
 - Cobertura de 95% dos tipos de vulnerabilidade conhecidos
 - Integração completa no pipeline de desenvolvimento
 - Zero falsos negativos em vulnerabilidades críticas
-
