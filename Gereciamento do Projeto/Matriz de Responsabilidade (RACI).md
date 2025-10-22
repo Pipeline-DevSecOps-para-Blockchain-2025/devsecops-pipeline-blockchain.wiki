@@ -1,18 +1,17 @@
 <!-- # Matriz de Responsabilidade (RACI) -->
 
-| Entregável / Fase | Gerente de <br/> Projeto | Especialista em <br/> Segurança | Especialista em <br/> Desenvolvimento Blockchain | Especialista em <br/> DevOps | Mentores |
-| :------------------------------- | :-: | :-: | :-: | :-: | :-: |
-| Prospecção de Ferramentas        |  C  |  A  |  C  |  C  |  C  |
-| Provas de Conceito (PoC)         |  R  |  R  |  A  |  C  |  I  |
-| Implementação do Pipeline CI/CD  |  C  |  C  |  C  | A/R |  C  |
-| Quality Gates & Testes           |  C  |  A  |  R  |  R  |  I  |
-| Estudo de Caso                   |  R  |  C  |  A  |  R  |  I  |
-| Documentação Final               |  A  |  R  |  R  |  R  |  C  |
-| Apresentação Final               |  A  |  R  |  R  |  R  |  C  |
+| Entregável / Fase | Especialista em <br/> Segurança | Especialista em <br/> Desenvolvimento Blockchain | Especialista em <br/> DevOps | Mentores |
+| :------------------------------- | :-: | :-: | :-: | :-: |
+| Prospecção de Ferramentas        |  A  |  C  |  C  |  C  |
+| Provas de Conceito (PoC)         |  R  |  A  |  C  |  I  |
+| Implementação do Pipeline CI/CD  |  C  |  C  | A/R |  C  |
+| Quality Gates & Testes           |  A  |  R  |  R  |  I  |
+| Estudo de Caso                   |  C  |  A  |  R  |  I  |
+| Documentação Final               |  R  |  R  |  A  |  C  |
+| Apresentação Final               |  R  |  R  |  A  |  C  |
 
 ## Papéis
 
-- **Gerente de Projeto**: Define escopo, entregáveis, cronograma e critérios de sucesso; coordena tarefas e governança; garante integração e publicação final.
 - **Especialista em Segurança**: Lidera prospecção e qualificação de ferramentas; configura SAST/DAST/SCA; analisa resultados e parametriza quality gates.
 - **Especialista em Desenvolvimento Blockchain**: Disponibiliza projetos Solidity para POCs; define ambiente/frameworks; contribui no pipeline e lidera o estudo de caso.
 - **Especialista em DevOps**: Projeta e implementa o pipeline CI/CD; integra ferramentas de segurança; automatiza execuções/gatilhos; opera Jenkins/Docker.
