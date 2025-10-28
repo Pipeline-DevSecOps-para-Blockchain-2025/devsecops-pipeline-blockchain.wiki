@@ -1,6 +1,21 @@
 <!-- # Stack de Tecnologia do Projeto -->
 
+Este documento registra a stack de tecnologia adotada para construir e operar o pipeline DevSecOps focado em contratos Solidity. As decisões aqui documentadas buscam garantir previsibilidade dos ambientes, compatibilidade com as ferramentas de análise qualificadas e uma base comum para evoluções futuras.
+
+| Domínio | Decisão principal | Tecnologia Secudária |
+| --- | --- | --- |
+| Blockchain-alvo | **Sepolia**: testnet pública, execução reproduzível | **Anvil** como fork para testes locais |
+| Framework de desenvolvimento | **Foundry**: acelera testes e fuzzing | **Hardhat**  para plugins JS quando necessário |
+| Compilador / EVM | `solc` **0.8.30** com EVM **Cancun**: boa retrocompatibilidade | `solc` **0.8.26** em caso de problemas com instruções recentes |
+| Plataforma de CI/CD | **Jenkins** + Docker: permite pipelines com gates formais | Nenhum |
+
+---
+
 ## Blockchain-alvo
+
+Chamamos de "blockchain-alvo" a rede onde os contratos serão implantados ou simulados durante o ciclo de desenvolvimento. Ela pode ser uma testnet pública, uma rede privada ou um fork local controlado; define endereçamento, disponibilidade de faucet, limites de gás, regras de consenso e suporte das ferramentas de monitoramento que serão adotadas.
+
+Como a rede escolhida influencia diretamente esses parâmetros operacionais, precisamos equilibrar previsibilidade de testes com representatividade do ambiente real para que os resultados das análises tenham validade. No nosso caso, isso garante que scanners e fuzzers possam reproduzir vulnerabilidades típicas de produção sem comprometer a cadência das PoCs.
 
 ### Opções consideradas
 
@@ -24,6 +39,10 @@
 
 ## Framework de desenvolvimento
 
+O framework de desenvolvimento é o conjunto de ferramentas, bibliotecas e convenções que padroniza como compilamos, testamos, simulamos e empacotamos contratos Solidity. Inclui CLI, templates de projeto, gerenciadores de dependência, harnesses de teste e conectores com nós Ethereum.
+
+A escolha impacta a produtividade das squads e a confiabilidade das entregas, pois condiciona a forma como escrevemos testes, instrumentamos fuzzing, gerenciamos dependências e integramos scanners e automações ao pipeline. Para o projeto, isso se traduz em menos retrabalho na fase de integração das ferramentas de segurança e maior uniformidade entre os repositórios de exemplo e o estudo de caso final.
+
 ### Opções consideradas
 
 - **Foundry**
@@ -40,6 +59,10 @@
 ---
 
 ## Versão do compilador Solidity e EVM alvo
+
+A versão do compilador `solc` e a configuração da EVM determinam o conjunto de instruções suportadas, otimizações aplicadas, semântica das operações e compatibilidade com recursos recentes (como EIPs específicos). Esses parâmetros também balizam a ferramenta de lint, os artefatos ABI e as bibliotecas de terceiros utilizadas.
+
+Fixar esses parâmetros evita divergências entre ambientes, garante reproducibilidade do bytecode e dá previsibilidade a quem executa scanners e fuzzers, principalmente em fases de validação cruzada. Isso facilita o reaproveitamento dos mesmos artefatos nos testes automatizados e nos exercícios de hardening que antecedem o estudo de caso.
 
 ### Mudanças relevantes (risco de quebra)
 
@@ -72,6 +95,10 @@
 ---
 
 ## Plataforma de CI/CD
+
+A plataforma de CI/CD (Continuous Integration/Continuous Delivery) é o serviço que automatiza builds, testes, varreduras e entregas a partir dos commits no repositório. Ela provê orquestração de estágios, isolamento de jobs, infraestrutura compartilhada ou dedicada, gerenciamento de credenciais e coleta de artefatos para auditoria.
+
+Escolher a plataforma adequada garante que os scanners de segurança sejam executados de forma consistente, que o feedback chegue rapidamente às squads e que os resultados fiquem rastreáveis para governança do pipeline. No contexto do projeto, essa decisão também viabiliza consolidação de métricas de qualidade e bloqueios automáticos antes dos marcos de entrega.
 
 ### Opções consideradas
 
