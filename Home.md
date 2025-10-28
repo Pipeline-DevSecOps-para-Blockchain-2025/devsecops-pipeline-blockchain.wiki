@@ -2,7 +2,7 @@ Welcome to the devsecops-pipeline-blockchain wiki!
 
 # Pesquisa
 
-- [Relatório de Pesquisa - Qualificação de Ferramentas de Segurança para Smart Contracts](./Relatório-de-Pesquisa-‐-Qualificação-de-Ferramentas-de-Segurança-para-Smart-Contracts-(Pré‐seleção).md)
+- [Relatório de Pesquisa - Qualificação de Ferramentas de Segurança para Smart Contracts](./Relatório-de-Pesquisa-‐-Qualificação-de-Ferramentas-de-Segurança-para-Smart-Contracts-(Pré‐seleção))
 
 # Gerenciamento do Projeto
 
