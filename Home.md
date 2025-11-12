@@ -5,6 +5,10 @@ Welcome to the devsecops-pipeline-blockchain wiki!
 - [Relatório de Pesquisa - Qualificação de Ferramentas de Segurança para Smart Contracts](./Relatório-de-Pesquisa-‐-Qualificação-de-Ferramentas-de-Segurança-para-Smart-Contracts-(Pré‐seleção))
 - [Relatório Comparativo - Imagens Docker para Toolchain de Segurança](./Relatório-Comparativo-‐-Imagens-Docker)
 
+## Avaliação de Ferramentas
+
+- [Slither](Avaliação-de-Ferramenta-‐-Slither)
+
 # Gerenciamento do Projeto
 
 - [Stack de Tecnologia do Projeto](./Stack-de-Tecnologia-do-Projeto)
