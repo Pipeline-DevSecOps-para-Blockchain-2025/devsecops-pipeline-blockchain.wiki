@@ -56,59 +56,76 @@ O Slither usará automaticamente o `solc` ativo; instale previamente todas as ve
    ```
 3. Anote o hash do commit analisado e as versões de Slither/`solc` utilizadas em cada rodada para facilitar auditoria posterior.
 
-### Fluxo alternativo com Docker
+### Execução no Jenkins (rodada avaliada)
 
-1. (Quando aplicável) gere artefatos de build no host:
-   ```sh
-   forge build --build-info
-   ```
-2. Crie um volume acessível e replique o repositório para contornar diferenças de UID/GID:
-   ```sh
-   docker volume create src
-   docker run --rm -it -v "$PWD":/src -v src:/dst busybox cp -a /src/. /dst
-   docker run --rm -it -v src:/dst busybox chmod -R go=u /dst
-   ```
-3. Execute o Slither usando a imagem oficial (já inclui `solc`):
-   ```sh
-   docker run --rm -it -v src:/src
-      ghcr.io/crytic/slither slither --ignore-compile /src
-   ```
-4. Alternativa com a imagem customizada do time (menor, mas também inclui `solc`):
-   ```sh
-   docker run --rm -it -v src:/src \
-      ghcr.io/pipeline-devsecops-para-blockchain-2025/poc-sast-dast-sca/slither --ignore-compile /src
-   ```
-5. Para armazenar logs fora do volume `src`, acrescente `-v slither-logs:/logs` e redirecione a saída para `/logs/<contrato>.log`.
+- Imagem: `ghcr.io/pipeline-devsecops-para-blockchain-2025/poc-sast-dast-sca/slither:0.11.3`.
+- Preparação (stage Build): `forge build --build-info` e `forge config --json > .forge-config.json` na imagem Foundry (`1.4.4`).
+- Comando de análise (stage Slither):
+  ```sh
+  slither . \
+    --ignore-compile \
+    --exclude-dependencies \
+    --no-fail-pedantic \
+    --json reports/slither.json
+  ```
+  - `--ignore-compile`: reutiliza artefatos gerados pelo Forge.
+  - `--exclude-dependencies`: ignora findings em `lib/*` (foco nos contratos do exercício).
+  - Saída única agregada em `reports/slither.json`; stashed e arquivada pelo pipeline.
 
 ---
 
 ## Resultados e Comparação
 
-Síntese da rodada analisada (`slither .`):
+Rodada: `slither .` sobre o repositório `poc-sast-contracts`; saída agregada em `reports/slither.json` (124 achados brutos).
 
-- Cobertura principal: `SideEntranceLenderPool` e `EtherStore` foram inspecionados; dependências (`solady`, `openzeppelin`) geraram a maior parte do ruído.
-- Achados que batem com o **GABARITO.md**:
-  - Reentrância em `EtherStore.withdraw` (`contracts/vulnerable/ReEntrancy.sol:44-52`). ✔️ Corresponde ao caso SAST-02 do gabarito.
-- Divergências em relação ao gabarito:
-  - `SideEntranceLenderPool.flashLoan`: o Slither marcou apenas "envio de ETH para destino arbitrário"; **não sinalizou** o problema de balanço inesperado (SWC-132) descrito no gabarito. ➜ _falso negativo_.
-  - `ProtectedSideEntranceLenderPool.flashLoan` foi sinalizado com reentrância, embora o gabarito considere essa versão a correção. ➜ _possível falso positivo_ ou correção incompleta.
-- Ruídos recorrentes (fora do escopo do gabarito):
-  - Uso extensivo de `assembly` e literais longos em `lib/solady/src/utils/SafeTransferLib.sol`.
-  - "Write-after-write" em `SafeTransferLib.permit2`, múltiplos `pragma` conflitantes e alertas sobre versões de Solidity com bugs conhecidos.
+### Tabela de correspondência com o `contracts/GABARITO.md`
 
-Estado geral: Slither confirma apenas parte das vulnerabilidades esperadas e produz volume alto de alertas em bibliotecas externas.
+| Contrato (arquivo) | Vulnerabilidade esperada (gabarito) | Achado(s) do Slither | Classificação |
+| --- | --- | --- | --- |
+| Wallet (`AccessControl.sol`) | Autorização via `tx.origin` (SWC-115) | `tx-origin`, `arbitrary-send-eth` no `transfer` | **TP** (núcleo) + FPs (envio arbitrário, naming, zero-check, interface) |
+| PriceOracleManipulation (`PriceOracle.sol`) | Oráculo externo não autenticado (SWC-114) | Apenas otimização (`immutable-states`) | **FN** |
+| VulnerableBank (`LogicError.sol`) | Unlock sem checar expiração / invalidação | `unchecked-transfer`, `timestamp`, `reentrancy-benign` | **FN** (nenhum alerta cobre a falha de lógica) |
+| SimpleBank (`NoValidation.sol`) | Falta de validação em `withdraw` (SWC-122) | Nenhum alerta | **FN** |
+| EtherStore (`ReEntrancy.sol`) | Reentrância em `withdraw` (SWC-107) | `reentrancy-eth` | **TP** |
+| Lotto (`UncheckedCall.sol`) | Ignora retorno de `send` (SWC-104) | `unchecked-send` em `sendToWinner` | **TP** (+ FPs: `arbitrary-send-eth`, `uninitialized-state`, `reentrancy-*`) |
+| SideEntranceLenderPool (`FlashLoan.sol`) | Confusão depósito vs empréstimo (SWC-132) | `arbitrary-send-eth`; `reentrancy-benign` na versão protegida | **FN** (vuln principal não sinalizada) |
+| InsecureMoonToken (`IntegerOverflow.sol`) | Overflow/underflow em `buy`/`sell` (SWC-101) | `low-level-calls`, naming | **FN** |
+| GuessTheRandomNumber (`InsecureRandomness.sol`) | Aleatoriedade previsível (SWC-120) | `timestamp` + `incorrect-equality` em `guess` | **TP** (+ FPs: `arbitrary-send-eth`, low-level) |
+| Denial (`DenialOfService.sol`) | DoS via `partner.call` (SWC-113) | `unchecked-lowlevel` + `return-bomb` em `withdraw` | **TP** (+ FPs: `arbitrary-send-eth`, `reentrancy-*`, naming) |
+| ERC20 (clean) | Sem vulnerabilidade | Dead code/pragma/solc-version | **FP** (ruído esperado em contrato limpo) |
+
+### Métricas (considerando apenas vulnerabilidades do gabarito)
+
+- Verdadeiros Positivos (TP): 5  
+- Falsos Negativos (FN): 5  
+- Falsos Positivos (FP): 119 (124 achados totais − 5 TPs)  
+- Precisão ≈ **4,0%** (5 / 124)  
+- Recall ≈ **50%** (5 / 10)  
+- F1 Score ≈ **7,4%**
+
+Observação: Se excluirmos avisos informacionais/otimização (naming, const/immutable, pragma), a precisão melhora levemente, mas o recall permanece 50%, pois as 5 FNs são falhas de lógica que o Slither não cobriu.
+
+#### Corte por impacto = "High"
+
+- Achados High no `reports/slither.json`: 16 (principalmente `arbitrary-send-eth` e `unchecked-transfer`).
+- TP: 1 (reentrância em `EtherStore.withdraw`).
+- FN: 9 (todos os demais casos do gabarito ficam sem cobertura).  
+- FP: 15.  
+- Precisão ≈ **6,3%** (1 / 16); Recall ≈ **10%** (1 / 10); F1 ≈ **7,7%**.
+
+Conclusão: o corte por impacto reduz volume, mas não melhora de forma significativa — o recall cai muito (perdemos TPs em `tx-origin`, `unchecked-send`, aleatoriedade, DoS etc.) e a precisão sobe só marginalmente.
 
 ---
 
 ## Problemas Observados e Mitigações
 
 Problemas
-- Ruído elevado proveniente de `solady` (assembly, literais extensos) e de múltiplos `pragma`/versões de Solidity, ofuscando achados do core.
-- Falso negativo para SWC-132 em `SideEntranceLenderPool` e possível falso positivo na versão protegida.
-- Dead code apontado em `ERC20._mint/_burn` embora o gabarito marque o contrato como limpo.
+- Ruído alto: 124 achados, a maioria informacional/estilo (naming, low-level, solc-version, const/immutable) sobrecarregando a triagem.
+- Baixo recall em falhas de lógica/negócio (oracle manipulável, overflow, validação de entrada, flash loan) → 5 FNs.
+- FPs em implementações consideradas “corrigidas” (ProtectedSideEntranceLenderPool) e no contrato limpo `ERC20` (dead code/pragma).
 
 Mitigações sugeridas
-- Filtrar dependências padrão (`--filter-path lib/`) ou ajustar `.slither.json` para ignorar `assembly-usage`, `too-many-digits` e `write-after-write` em libs terceiras.
-- Forçar versão única de `solc` com `solc-select use 0.8.26` (ou a major usada pelos contratos-alvo) e parametrizar `--solc-remaps` para reduzir alertas de pragma.
-- Criar teste dirigido para SWC-132 (`SideEntranceLenderPool`) ou habilitar detector específico (`functions-that-send-ether-to-arbitrary-destinations` já aciona; complementar com revisão manual de balanço) para evitar falso negativo.
-- Revisar a implementação "protegida" de `SideEntrance` à luz do alerta de reentrância; se mantida como canônica, listar como falso positivo na disciplina de triagem.
+- Filtrar libs e avisos cosméticos: `slither . --filter-path lib --exclude naming,solc-version,immutable-states,low-level-calls,reentrancy-benign,constable-states` ou configurar `.slither.json` equivalente.
+- Rodar detectores focados para lógica financeira que o Slither não cobriu (p.ex. checagem de oráculo, validação de entrada, invariantes de saldo) e complementar com revisão manual/echidna.
+- Manter versão única de `solc` para reduzir alertas de `pragma`; registrar a versão usada em cada rodada.
+- Marcar em checklist de triagem que alertas de “envio arbitrário” em funções de saque podem ser TP ou ruído; revisar contexto antes de descartar.
