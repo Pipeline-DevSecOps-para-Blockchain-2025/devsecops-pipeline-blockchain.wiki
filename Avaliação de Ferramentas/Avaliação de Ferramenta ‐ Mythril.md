@@ -1,4 +1,6 @@
-Esta página cobre a rodada de análise estática do Mythril (issue #18) sobre o repositório `poc-sast-contracts`, comparando os resultados com o `contracts/GABARITO.md` e com o Slither.
+Esta página cobre a rodada de análise estática do Mythril sobre o repositório [`poc-sast-dast-sca`][1], comparando os resultados com o `contracts/GABARITO.md` e com o Slither.
+
+[1]: https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/poc-sast-dast-sca "Proof-of-Concept"
 
 ## Contexto e Execução
 
@@ -45,14 +47,16 @@ Esta página cobre a rodada de análise estática do Mythril (issue #18) sobre o
 
 ### Leitura dos artefatos
 
-- Estrutura dos arquivos: cada JSON é uma lista com um objeto que traz `issues` (lista de findings) e `meta` (cobertura/tempo). Campos `title`, `lineno` e `severity` vieram vazios; apenas `swcID` foi populado.
+- Estrutura: cada JSON é uma lista com um objeto contendo `issues` e `meta`.
+- Para cada issue: `swcID`, `swcTitle`, `severity` estão preenchidos; `description` vem em `{head, tail}`; `locations` trazem `sourceMap` (offset:length:file), mas **não** inclui `lineno` diretamente.
 - Caminhos: `reports/mythril/<nome>.json` (por contrato) mantidos para auditoria.
 
 ## Observações e Usabilidade
 
-- Campos críticos ausentes: todos os achados vieram sem `lineno`, `title` ou severidade útil; isso dificulta a triagem prática.
+- Localização incompleta: não há `lineno`; só `sourceMap` em byte offset, exigindo mapeamento manual para linha.
+- Severidade está presente, mas a falta de linha/título reduz a velocidade de triagem; descrições vêm em pares `head/tail`.
 - Volume moderado (54 achados) mas precisão baixa; muitos SWC-107/105/114 genéricos viram ruído.
-- Ainda assim, Mythril identificou 5 das 10 vulnerabilidades do gabarito (mesmo recall do Slither), mas com precisão levemente maior que o corte “todos” do Slither (~9% vs ~4%).
+- Mythril achou 5/10 vulnerabilidades (recall 50%), similar ao Slither, com precisão um pouco maior (~9% vs ~4%).
 
 ## Hipóteses para investigar (próxima rodada)
 
@@ -63,4 +67,4 @@ Esta página cobre a rodada de análise estática do Mythril (issue #18) sobre o
 
 ## Resumo
 
-Na configuração atual, o Mythril (estático) não identificou nenhuma vulnerabilidade do gabarito. Precision/Recall/F1 ficaram em 0. É necessário ajustar a forma de invocação (parâmetros, compilação, versão do `solc`) antes de uma nova rodada útil.
+Mythril (estático) encontrou 5 das 10 vulnerabilidades do gabarito (mesmo recall do Slither), mas com precisão baixa (~9%) por conta de muitos alertas genéricos sem linha/título. Para melhorar a utilidade: gerar saídas verbosas com localização, alinhar `--solv`/`--solc-json` e revisar módulos usados para reduzir FPs e cobrir os 5 casos ainda ausentes.
