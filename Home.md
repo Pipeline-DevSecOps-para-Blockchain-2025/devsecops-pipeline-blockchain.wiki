@@ -8,6 +8,7 @@ Welcome to the devsecops-pipeline-blockchain wiki!
 ## Avaliação de Ferramentas
 
 - [Slither](Avaliação-de-Ferramenta-‐-Slither)
+- [Mythril](Avaliação-de-Ferramenta-‐-Mythril)
 
 # Gerenciamento do Projeto
 
