@@ -31,12 +31,13 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 - **SAST / DAST**: Mythril
 - **DAST (Fuzzing / Property-Based Testing)**: Echidna
 - **DAST (Fuzzing)**: Foundry Fuzzing
+- **DAST (Fuzzing)**: Mythril (Simbólica)
 - **DAST (Análise Simbólica / Concólica)**: Manticore
 - **SCA**: Solução Customizada
 
 #### Ferramentas Complementares
-- ****
-- ****
+- **SAST**:Securify v2.0, Semgrep, SonarQube, Horusec, Betterscan CE (Community Edition), HuskyCI, Solhint e Framework de Detecção baseado em GPT/LLM
+- **SCA**:NPM Audit,Trivy
 
 ### Próximos Passos
 
