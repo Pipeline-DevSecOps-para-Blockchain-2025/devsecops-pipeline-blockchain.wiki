@@ -34,6 +34,9 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 - **DAST (Análise Simbólica / Concólica)**: Manticore
 - **SCA**: Solução Customizada
 
+#### Ferramentas Complementares
+- ****
+- ****
 
 ### Próximos Passos
 
