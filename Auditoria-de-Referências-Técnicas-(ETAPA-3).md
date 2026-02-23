@@ -50,5 +50,9 @@ Abaixo, justificamos a pontuação para itens que receberam **nota 0** no crité
 
 ## Links
 [Tabela no google sheets para seleção da literatura na etapa 3](https://docs.google.com/spreadsheets/d/1GR91qLDcJXd7bdlQ7M_0n0XUYAiYFUYGs1ZAxEW2nLw/edit?gid=0#gid=0)
+outros trabalhos de interesse:
+https://github.com/hzysvilla/Academic_Smart_Contract_Papers
+https://github.com/maxwoe/sc-devops
+https://github.com/maxwoe/sc-devops-knowledge-sources
 ---
 *Wiki atualizada em 16/02/2026. Todos os PDFs aceitos estão disponíveis na pasta compartilhada do Zotero.*
