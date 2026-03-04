@@ -38,6 +38,7 @@ As justificativas detalhadas dessas escolhas estão documentadas nas seções es
   - [Relatório Comparativo - Imagens Docker para Toolchain de Segurança](./Relatório-Comparativo-‐-Imagens-Docker)
 
 - **Arquitetura**
+  - [Documento de Arquitetura DevSecOps](./Pesquisa/Documento-de-Arquitetura-DevSecOps)
   - [Arquitetura e Fluxo](Arquitetura-e-Fluxo)
 
 - **Ferramentas de Análise**
