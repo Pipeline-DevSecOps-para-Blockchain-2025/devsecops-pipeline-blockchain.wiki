@@ -38,15 +38,15 @@
 ### 1.1. Visão Geral do Ecossistema
 O desenvolvimento de Smart Contracts na rede Ethereum, utilizando a linguagem **Solidity**, introduz desafios únicos de engenharia de software devido à natureza imutável da blockchain \[[3](#ref-3)\]\[[11](#ref-11)\]. Diferente de aplicações tradicionais onde patches podem ser aplicados pós-deploy, uma vulnerabilidade em um contrato inteligente implantado é permanente e frequentemente resulta em perdas financeiras catastróficas e irreversíveis \[[3](#ref-3)\]\[[12](#ref-12)\].
 
-Esta arquitetura propõe a transição do modelo DevOps convencional para um framework **DevSecOps "Shift-Left"**, onde a segurança é integrada desde a fase de codificação até o monitoramento on-chain \[[3](#ref-3)\]\[[6](#ref-6)\]. O ecossistema baseia-se no framework **Hardhat** para ambiente de desenvolvimento local, orquestrado via **GitHub Actions**, utilizando containers **Docker** para garantir a reprodutibilidade dos scanners de segurança \[[13](#ref-13)\]\[[W1](#ref-W1)\].
+Esta arquitetura propõe a transição do modelo DevOps convencional para um framework **DevSecOps "Shift-Left"**, onde a segurança é integrada desde a fase de codificação até o monitoramento on-chain \[[3](#ref-3)\]\[[6](#ref-6)\]. O ecossistema baseia-se no framework **Foundry** para ambiente de desenvolvimento local, orquestrado via **Jenkins**, utilizando containers **Docker** para garantir a reprodutibilidade dos scanners de segurança \[[13](#ref-13)\]\[[W1](#ref-W1)\].
 
 ### 1.2. Objetivos de Segurança
 O objetivo primordial desta arquitetura é estabelecer "Security Gates" (portões de segurança) automatizados que impeçam a promoção de código inseguro entre ambientes \[[5](#ref-5)\]\[[8](#ref-8)\]. Os objetivos específicos incluem:
 
 *   **Prevenção de Vulnerabilidades Críticas:** Bloquear automaticamente qualquer build que apresente riscos de *Reentrancy*, *Integer Overflow* ou falhas de controle de acesso (Access Control) detectados por ferramentas SAST \[[3](#ref-3)\]\[[13](#ref-13)\].
-*   **Integridade da Cadeia de Suprimentos (SCA):** Garantir que bibliotecas de terceiros (ex: OpenZeppelin) sejam verificadas contra vulnerabilidades conhecidas (CVEs) antes da compilação \[[5](#ref-5)\]\[[10](#ref-10)\].
+*   **Integridade da Cadeia de Suprimentos (SCA):** Garantir que a infraestrutura (imagens Docker) e bibliotecas de terceiros sejam verificadas contra vulnerabilidades conhecidas (CVEs) antes da compilação \[[5](#ref-5)\]\[[10](#ref-10)\].
 *   **Auditoria de Processo Imutável:** Utilizar a própria tecnologia blockchain para registrar logs de auditoria e hashes dos relatórios de segurança, garantindo que o processo de conformidade não foi adulterado \[[7](#ref-7)\]\[[12](#ref-12)\].
-*   **Proteção de Segredos:** Implementar uma gestão rigorosa de chaves privadas para o deploy, utilizando conceitos de **HSM (Hardware Security Module)** ou cofres de segredos para mitigar o risco de vazamento de credenciais em ambiente Cloud \[[8](#ref-8)\]\[[W1](#ref-W1)\].
+*   **Proteção de Segredos:** Implementar uma gestão rigorosa de chaves privadas para o deploy, utilizando conceitos de **HSM (Hardware Security Module)** ou cofres de segredos para mitigar o risco de vazamento de credenciais em ambiente de CI \[[8](#ref-8)\]\[[W1](#ref-W1)\].
 *   **Análise de Bytecode:** Complementar a análise do código-fonte com a inspeção do bytecode gerado, assegurando que o compilador não introduziu anomalias \[[9](#ref-9)\].
 
 ### 1.3. Papéis e Responsabilidades (Matriz RACI)
@@ -66,12 +66,12 @@ De acordo com a Matriz de Responsabilidade do projeto \[[W2](#ref-W2)\], a opera
 
 ---
 
-## 2. Topologia do Pipeline (O Fluxo de Valor)
+## 2. Topologia do Pipeline
 
 A arquitetura do pipeline foi desenhada para maximizar a detecção precoce de falhas (fase de pré-commit e CI inicial), minimizando o custo computacional e de Gas em estágios avançados \[[12](#ref-12)\].
 
 ### 2.1. Fluxo "Shift-Left": Do Commit ao Deploy
-O fluxo segue uma progressão rigorosa onde cada estágio atua como um filtro. Se um componente falha em um "Security Gate", o fluxo é interrompido imediatamente, notificando os responsáveis via GitHub Actions \[[6](#ref-6)\]\[[13](#ref-13)\].
+O fluxo segue uma progressão rigorosa onde cada estágio atua como um filtro. Se um componente falha em um "Security Gate", o fluxo é interrompido imediatamente, notificando os responsáveis via Jenkins \[[6](#ref-6)\]\[[13](#ref-13)\].
 
 ## 2.2. Comparativo de Estratégias de Validação
 Abaixo, detalhamos as duas abordagens consideradas para este projeto: a **Versão A (Linear Clássica)**, utilizada para validações rápidas de integração, e a **Versão B (Otimizada DevSecOps)**, utilizada para garantir a integridade total do contrato antes do deploy em redes externas.
@@ -91,7 +91,7 @@ graph TD
     end
 
     %% Estágio CI
-    subgraph CI_Pipeline [GitHub Actions CI]
+    subgraph CI_Pipeline [Jenkins CI]
         D{Push / PR} --> E[SCA: Trivy]
         E --> F[SAST: Slither & Mythril]
         F --> G[Análise de Bytecode: IA/DNN]
@@ -100,7 +100,7 @@ graph TD
 
     %% Estágio Teste Dinâmico
     subgraph DAST_Stage [Homologação & DAST]
-        H -- Pass --> I[Deploy: Sepolia/Amoy]
+        H -- Pass --> I[Deploy: Sepolia]
         I --> J[Fuzzing: Foundry/Echidna]
         J --> K[Verificação: Etherscan/Sourcify]
     end
@@ -174,7 +174,7 @@ graph TD
 
     subgraph Public_Networks [4. Homologação & Produção]
 
-        J -- Pass --> K[Deploy Real: Sepolia/Amoy]
+        J -- Pass --> K[Deploy Real: Sepolia]
 
         K --> L[Verificação de Contrato: Etherscan]
 
@@ -193,7 +193,7 @@ graph TD
 
 **Descrição das Etapas:**
 1.  **Pré-Commit:** O desenvolvedor executa linters e testes locais para garantir que erros básicos de sintaxe e lógica não subam para o repositório \[[11](#ref-11)\].
-2.  **SCA & SAST:** No momento do Pull Request, o pipeline valida as dependências (SCA) e a lógica estática (SAST). Aqui, o **Slither** mapeia vulnerabilidades conhecidas, enquanto o **Mythril** utiliza execução simbólica para caminhos complexos \[[3](#ref-3)\]\[[13](#ref-13)\].
+2.  **SCA & SAST:** No momento do Pull Request, o pipeline valida a infraestrutura e dependências de build (SCA) e a lógica estática (SAST). Aqui, o **Slither** mapeia vulnerabilidades conhecidas, enquanto o **Mythril** utiliza execução simbólica para caminhos complexos \[[3](#ref-3)\]\[[13](#ref-13)\].
 3.  **Bytecode Analysis:** O pipeline inspeciona o bytecode compilado para garantir que o compilador Solidity não introduziu bugs de otimização ou vulnerabilidades de baixo nível \[[9](#ref-9)\].
 4.  **Security Gate:** Baseado nas normas do **NIST SP 800-204D**, o build é abortado se houver vulnerabilidades de severidade 'High' ou 'Critical' \[[5](#ref-5)\].
 5.  **Audit Trail:** Uma vez aprovado, o hash do relatório de sucesso é enviado para um contrato inteligente de auditoria, garantindo a integridade do processo de conformidade \[[7](#ref-7)\]\[[12](#ref-12)\].
@@ -204,11 +204,11 @@ A segregação de ambientes garante que ativos reais nunca sejam expostos a cód
 | Ambiente | Tecnologia Base | Objetivo Principal | Gestão de Chaves |
 | :--- | :--- | :--- | :--- |
 | **Desenvolvimento** | Foundry (Anvil) | Testes rápidos, debug de logs e traces de chamadas. | Chaves efêmeras (Locais). |
-| **Teste (CI)** | Docker Runners | Execução isolada de scanners e Fuzzing de estado. | Secrets do GitHub (Protegidos). |
-| **Homologação** | Testnets (Sepolia/Amoy) | Simulação real de latência, Gas e integração com Oráculos. | Chaves de Testnet (Baixo valor). |
-| **Produção** | Ethereum/Polygon | Deploy final da aplicação imutável. | **HSM / Cold Storage** \[[8](#ref-8)\]. |
+| **Teste (CI)** | Docker Runners | Execução isolada de scanners e Fuzzing de estado. | Jenkins Credentials (Protegidos). |
+| **Homologação** | Testnets (Sepolia) | Simulação real de latência, Gas e integração com Oráculos. | Chaves de Testnet (Baixo valor). |
+| **Produção** | Ethereum | Deploy final da aplicação imutável. | **HSM / Cold Storage** \[[8](#ref-8)\]. |
 
-*   **Nota sobre Testnets:** Em conformidade com as tendências de 2025, utilizamos a **Sepolia** (Ethereum) e a **Amoy** (Polygon) devido à estabilidade e paridade com as redes principais \[[12](#ref-12)\].
+*   **Nota sobre Testnets:** Em conformidade com as tendências de 2025, utilizamos a **Sepolia** (Ethereum) devido à estabilidade e paridade com as redes principais \[[12](#ref-12)\].
 
 # 3. Stack de Ferramentas de Segurança
 
@@ -229,20 +229,20 @@ A análise estática é realizada em duas camadas complementares para maximizar 
 
 ## 3.2. Análise de Dependências (SCA) e SBOM: Trivy
 
-Dada a alta dependência de bibliotecas como **OpenZeppelin**, a segurança da cadeia de suprimentos (Software Supply Chain - SSC) é uma prioridade crítica \[[5](#ref-5)\]\[[10](#ref-10)\].
+Dada a importância de um ambiente de execução íntegro, a segurança da infraestrutura do pipeline e da cadeia de suprimentos é uma prioridade \[[5](#ref-5)\]\[[10](#ref-10)\].
 
-- **Trivy (SCA):** O pipeline utiliza o Trivy para escanear os arquivos de manifesto (ex: package.json) e detectar vulnerabilidades conhecidas (CVEs) em bibliotecas externas.
+- **Trivy (SCA de Infraestrutura):** O pipeline utiliza o Trivy para escanear as imagens Docker utilizadas nos runners e os arquivos de manifesto de sistema, detectando vulnerabilidades conhecidas (CVEs) em pacotes de SO e bibliotecas de suporte.
 
-- **Geração de SBOM:** Em conformidade com o **NIST SP 800-204D**, o pipeline gera automaticamente um documento **SBOM (Software Bill of Materials)** em formato CycloneDX ou SPDX. Este documento serve como um inventário imutável das versões de software utilizadas no deploy \[[5](#ref-5)\]\[[10](#ref-10)\].
+- **Geração de SBOM:** Em conformidade com o **NIST SP 800-204D**, o pipeline gera automaticamente um documento **SBOM (Software Bill of Materials)** em formato CycloneDX ou SPDX para os artefatos de infraestrutura. Este documento serve como um inventário imutável das versões de software utilizadas no processo de build \[[5](#ref-5)\]\[[10](#ref-10)\].
 
-    - **Security Gate:** O build é interrompido se uma dependência com vulnerabilidade de severidade "High" for detectada e não houver um patch disponível \[[5](#ref-5)\].
+    - **Security Gate:** O build é interrompido se uma dependência de infraestrutura com vulnerabilidade de severidade "High" for detectada e não houver um patch disponível \[[5](#ref-5)\].
 
 
 ## 3.3. Análise Dinâmica (DAST) e Fuzzing: Foundry & Echidna
 
 Para a **Versão B (Otimizada)** do pipeline, o teste dinâmico é executado em um ambiente de **Forking Privado** \[[11](#ref-11)\].
 
-- **Foundry (Forge/Anvil):** Atua como o motor de orquestração do fork da rede de destino (Sepolia/Amoy). Ele permite que o DAST seja executado com dados reais da rede, mas sem custos de Gas \[[12](#ref-12)\].
+- **Foundry (Forge/Anvil):** Atua como o motor de orquestração do fork da rede de destino (Sepolia). Ele permite que o DAST seja executado com dados reais da rede, mas sem custos de Gas \[[12](#ref-12)\].
 
 - **Echidna (Fuzzing de Invariantes):** Diferente de testes unitários que testam entradas fixas, o Echidna bombardeia o contrato com milhares de transações aleatórias para tentar quebrar "invariantes" (ex: "o saldo total do contrato nunca deve ser menor que a soma dos depósitos dos usuários") \[[3](#ref-3)\]\[[12](#ref-12)\].
 
@@ -260,8 +260,8 @@ Como camada adicional de inovação e segurança, o pipeline integra uma anális
 | ---------- | ----------------- | ---------------------- | -------------------------- |
 | **SAST**   | Slither           | Heurística / Padrões   | Código-fonte (.sol)        |
 | **SAST**   | Mythril           | Execução Simbólica     | Bytecode / EVM State       |
-| **SCA**    | Trivy             | Análise de CVEs        | Dependências (NPM)         |
-| **SBOM**   | CycloneDX         | Documentação Normativa | Inventário de Software \[[5](#ref-5)\] |
+| **SCA**    | Trivy             | Análise de CVEs        | Imagens Docker / Infra     |
+| **SBOM**   | CycloneDX         | Documentação Normativa | Inventário de Infra \[[5](#ref-5)\] |
 | **DAST**   | Foundry / Echidna | Fuzzing de Invariantes | Fork de Rede (Privado)     |
 | **IA/DNN** | Custom Model      | Deep Learning          | Bytecode Opcodes \[[9](#ref-9)\]       |
 
@@ -276,7 +276,7 @@ Em conformidade com o **NIST SP 800-204D**, estabelecemos critérios técnicos o
 | Ferramenta         | Critério de Falha (Build Fail)          | Justificativa Técnica                                                    |
 | :----------------- | :-------------------------------------- | :----------------------------------------------------------------------- |
 | **Slither**        | 1+ vulnerabilidade de severidade `High` | Proteção contra falhas lógicas críticas (ex: Reentrancy) \[[13](#ref-13)\].           |
-| **Trivy (SCA)**    | 1+ CVE de nível `Critical` sem patch    | Evita ataques de Supply Chain em bibliotecas NPM \[[10](#ref-10)\].                   |
+| **Trivy (SCA)**    | 1+ CVE de nível `Critical` sem patch    | Evita ataques de Supply Chain em imagens Docker \[[10](#ref-10)\].                   |
 | **Foundry (Fuzz)** | Qualquer quebra de Invariante detectada | Garante que as propriedades matemáticas do contrato são respeitadas \[[3](#ref-3)\]. |
 | **IA (Bytecode)**  | Score de similaridade maliciosa > 80%   | Alerta para anomalias de baixo nível não detectadas por regras \[[9](#ref-9)\].      |
 
@@ -284,7 +284,7 @@ Em conformidade com o **NIST SP 800-204D**, estabelecemos critérios técnicos o
 A segurança do deploy final depende da proteção da chave privada da carteira de "Deployer". Seguindo a arquitetura proposta na **Tese do Politecnico di Torino**, não armazenamos chaves privadas em variáveis de ambiente simples \[[8](#ref-8)\].
 
 *   **Ambiente de Produção:** O deploy é assinado através de um **HSM (Hardware Security Module)** compatível com o padrão **PKCS#11**. O pipeline solicita a assinatura ao módulo, garantindo que a chave nunca deixe o hardware seguro \[[8](#ref-8)\].
-*   **Ambiente de Staging/CI:** Utilizamos o **GitHub Secrets** com criptografia em repouso e rotação periódica de chaves para as redes de teste (Sepolia/Amoy) \[[13](#ref-13)\].
+*   **Ambiente de Staging/CI:** Utilizamos o **Jenkins Credentials** com criptografia em repouso e rotação periódica de chaves para a rede de teste (Sepolia) \[[13](#ref-13)\].
 
 ## 4.3. Auditoria Imutável On-Chain
 Para garantir o "não-repúdio" (garantia de que um teste foi realizado e não alterado), os metadados do pipeline são registrados em uma blockchain de auditoria \[[7](#ref-7)\]\[[12](#ref-12)\].
@@ -294,7 +294,7 @@ Para garantir o "não-repúdio" (garantia de que um teste foi realizado e não a
 
 ```mermaid
 sequenceDiagram
-    participant CI as Pipeline (GitHub Actions)
+    participant CI as Pipeline (Jenkins)
     participant SEC as Security Specialist (Sec)
     participant BC as Audit Contract (Blockchain)
     participant HSM as HSM (Signer)
@@ -324,7 +324,7 @@ Seguindo as recomendações do **NIST SP 800-204D** sobre rastreabilidade, cada 
 *   **Não-Repúdio:** Como o registro é assinado digitalmente pelo runner do pipeline (identidade verificada via RBAC), não há como negar que um determinado teste foi executado com sucesso \[[12](#ref-12)\].
 
 ## 5.2. Estrutura do Smart Contract de Auditoria (`DevSecOpsLogger.sol`)
-Baseado no modelo proposto por **Kalyan (2025)** e **Jaikrishnan (2025)**, o contrato de auditoria é implementado em Solidity e reside em uma rede de baixo custo (Polygon Mumbai/Amoy ou uma subnet privada) \[[7](#ref-7)\]\[[12](#ref-12)\].
+Baseado no modelo proposto por **Kalyan (2025)** e **Jaikrishnan (2025)**, o contrato de auditoria é implementado em Solidity e reside em uma rede de baixo custo (Sidechain ou Subnet privada) \[[7](#ref-7)\]\[[12](#ref-12)\].
 
 ### Estrutura de Dados (Solidity)
 ```solidity
@@ -344,9 +344,9 @@ mapping(string => AuditEntry[]) public projectAuditTrail;
 A comunicação entre o **Jenkins** e a blockchain ocorre através de um serviço intermediário (*Oracle/Daemon*) que escuta os eventos do pipeline via **Webhooks** \[[8](#ref-8)\].
 
 1.  **Gatilho:** O pipeline conclui o Job de SAST/DAST.
-2.  **Webhooks:** O GitHub envia o JSON de resultados para o serviço *Daemon* \[[8](#ref-8)\].
+2.  **Webhooks:** O Jenkins envia o JSON de resultados para o serviço *Daemon* \[[8](#ref-8)\].
 3.  **Assinatura:** O *Daemon* solicita ao **HSM** a assinatura da transação \[[8](#ref-8)\].
-4.  **On-Chain:** A transação é enviada para a rede Polygon, registrando a entrada de auditoria \[[12](#ref-12)\].
+4.  **On-Chain:** A transação é enviada para a rede de auditoria, registrando a entrada de auditoria \[[12](#ref-12)\].
 
 ## 5.4. Consulta e Verificabilidade por Stakeholders
 Stakeholders (Gerentes de Projeto, Auditores Externos) podem verificar a conformidade sem acessar o código-fonte ou o GitHub \[[12](#ref-12)\].
