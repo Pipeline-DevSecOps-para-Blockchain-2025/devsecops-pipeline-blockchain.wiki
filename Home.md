@@ -42,6 +42,9 @@ As justificativas detalhadas dessas escolhas estão documentadas nas seções es
   - [Arquitetura e Fluxo](Arquitetura-e-Fluxo)
 
 - **Ferramentas de Análise**
+  - [Seleção das Ferramentas SAST](./Seleção-das-Ferramentas-SAST)
+  - [Seleção das Ferramentas DAST](./Seleção-das-Ferramentas-DAST)
+  - [Seleção das Ferramentas SCA](./Seleção-das-Ferramentas-SCA)
   - [Slither (SAST)](Avaliação-de-Ferramenta-‐-Slither)
   - [Mythril (SAST/DAST)](Avaliação-de-Ferramenta-‐-Mythril)
   - [Echidna (Fuzz)](Avaliação-de-Ferramenta-‐-Echidna)

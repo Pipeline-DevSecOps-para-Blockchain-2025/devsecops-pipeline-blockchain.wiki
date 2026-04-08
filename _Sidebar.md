@@ -4,6 +4,9 @@
   * [Imagens Docker](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Relat%C3%B3rio-Comparativo-%E2%80%90-Imagens-Docker)
 * [Arquitetura e fluxo](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Documento-de-Arquitetura-DevSecOps)
 * Análise de Ferramentas
+  * [Seleção das Ferramentas SAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-SAST)
+  * [Seleção das Ferramentas DAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-DAST)
+  * [Seleção das Ferramentas SCA](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-SCA)
   * [Slither](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Slither)
   * [Mythril](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Mythril)
   * Echidna
