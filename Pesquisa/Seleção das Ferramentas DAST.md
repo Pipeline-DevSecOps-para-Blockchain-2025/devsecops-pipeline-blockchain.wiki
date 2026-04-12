@@ -1,5 +1,4 @@
 # Detalhamento Técnico: Ferramentas DAST para Solidity
-# Análise Técnica: Ferramentas DAST e Fuzzing
 
 ## 1. Introdução e Contexto Acadêmico
 O Echidna [[1]](#ref-1)[[2]](#ref-2), desenvolvido pela **Trail of Bits**, é um fuzzer moderno projetado especificamente para contratos inteligentes em Solidity. Sua base teórica reside no **Property-Based Testing (PBT)** [[3]](#ref-3) — uma técnica onde o testador define propriedades lógicas ("invariantes") que o software deve manter, e a ferramenta tenta gerar contra-exemplos que refutem essas propriedades.
