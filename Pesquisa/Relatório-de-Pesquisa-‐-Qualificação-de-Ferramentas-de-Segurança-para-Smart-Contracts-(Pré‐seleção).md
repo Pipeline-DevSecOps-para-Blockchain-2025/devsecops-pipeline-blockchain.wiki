@@ -18,8 +18,10 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 ### Principais Resultados
 
 - **Total de ferramentas analisadas**: 84
-- **Ferramentas pré-selecionadas para toolchain principal**: 6
-- **Ferramentas complementares identificadas**: 11
+- **Ferramentas pré-selecionadas para toolchain principal obrigatória**: 3
+- **Ferramentas complementares, sob demanda ou em avaliação**: 15
+
+> **Atualização de decisão sobre Mythril:** após revisão da maturidade operacional da ferramenta para uso contínuo em CI/CD, o **Mythril deixou de ser recomendado como gate obrigatório da toolchain principal**. Ele permanece registrado como ferramenta **complementar/sob demanda**, útil para análise simbólica, investigação de bytecode, contratos já implantados e PRs de alto risco. O motivo principal é que a execução simbólica é computacionalmente cara, sofre com explosão de caminhos e pode gerar falsos positivos ou atrasos excessivos quando executada em todo Pull Request.
 
 ### A tabela com os dados de todas as ferramentas
 
@@ -28,16 +30,16 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 ### Recomendações Principais
 
 - **SAST**: Slither
-- **SAST / DAST**: Mythril
 - **DAST (Fuzzing / Property-Based Testing)**: Echidna
 - **DAST (Fuzzing)**: Foundry Fuzzing
-- **DAST (Fuzzing)**: Mythril (Simbólica)
-- **DAST (Análise Simbólica / Concólica)**: Manticore
 - **SCA**: Solução Customizada
+- **Análise simbólica complementar / sob demanda**: Mythril
+- **DAST (Análise Simbólica / Concólica) em avaliação futura**: Manticore
 
 #### Ferramentas Complementares
-- **SAST**:Securify v2.0, Semgrep, SonarQube, Horusec, Betterscan CE (Community Edition), HuskyCI, Solhint e Framework de Detecção baseado em GPT/LLM
-- **SCA**:NPM Audit,Trivy
+- **SAST**: Securify v2.0, Semgrep, SonarQube, Horusec, Betterscan CE (Community Edition), HuskyCI, Solhint, Aderyn e Framework de Detecção baseado em GPT/LLM
+- **DAST / simbólica em avaliação**: Mythril, Manticore, Medusa e Halmos
+- **SCA**: NPM Audit, Trivy
 
 ### Próximos Passos
 
@@ -75,9 +77,11 @@ A análise estática de código é fundamental para identificar vulnerabilidades
 
 ### Ferramentas SAST Pré-selecionadas
 
+> **Nota:** nesta tabela, "pré-selecionado" não significa necessariamente "gate obrigatório". Após a revisão, o Slither permanece como ferramenta SAST principal, enquanto o Mythril foi reclassificado para análise simbólica complementar/sob demanda.
+
 | Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
 |----------|----------|----------|----------|
-| **Mythril** | **Categoria**: SAST / DAST <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, pouco ativa <br/> **Licença**: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
+| **Mythril** | **Categoria**: Análise simbólica complementar / sob demanda <br/> **Relevância**: Alta para bytecode e caminhos complexos <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, pouco ativa <br/> **Licença**: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda e investigar bytecode. | Não recomendado como gate obrigatório: execução pesada, risco de explosão de caminhos, falsos positivos e maior latência em PRs. |
 | **Slither** | **Categoria**: SAST <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
 
 ### Análise Detalhada das Ferramentas SAST
@@ -98,7 +102,7 @@ Adequada para integração em pipelines open source. Suporte da comunidade dispo
 Mythril é uma ferramenta de análise de segurança para bytecode da EVM. Ela utiliza execução simbólica, uma técnica poderosa de DAST, para explorar os possíveis caminhos de execução de um contrato e detectar vulnerabilidades que dependem do estado do contrato.
 
 **Recomendação de Uso:**
-Adequada para integração em pipelines open source. Suporte da comunidade disponível. Integrar no processo de desenvolvimento (pre-commit hooks). Utilizar em ambiente de testes antes do deploy.
+Não integrar como etapa obrigatória em todo Pull Request. Utilizar de forma complementar, manual, noturna ou em PRs de alto risco, especialmente quando houver necessidade de investigar bytecode final, contratos já implantados ou caminhos simbólicos complexos. Essa mudança evita que a pipeline diária fique lenta ou instável por causa de explosão de caminhos e falsos positivos.
 
 ---
 
@@ -185,7 +189,7 @@ A análise simbólica explora sistematicamente os caminhos de execução do smar
 | Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
 |----------|----------|----------|----------|
 | Manticore | **Categoria Principal**: DAST (Análise Simbólica / Concólica) <br>**Relevância para Blockchain**: Altíssima<br>**Open Source**: Sim<br>**Licença**: AGPL-3.0<br>**Comunidade Ativa**: Sim<br> | **Flexibilidade e Poder**: Por ser uma API Python, permite a criação de scripts de análise altamente personalizados. É possível programar cenários de ataque complexos, verificar propriedades customizadas e explorar interações entre múltiplos contratos de forma que ferramentas mais simples não conseguem. | **Complexidade e Curva de Aprendizagem**: Manticore não é uma ferramenta para iniciantes. Seu uso eficaz exige que o usuário escreva scripts Python e tenha um bom entendimento de como a execução simbólica funciona. A barreira de entrada é significativamente maior do que a do Mythril. |
-| Mythril |**Categoria Principal**: DAST (Análise Simbólica / Execução Simbólica)<br>**Relevância para Blockchain**: Altíssima<br>**Open Source**: Sim<br>**Licença**: Apache-2.0<br>**Comunidade Ativa**: Média<br> | **Análise Profunda e Independente do Compilador**: Por analisar o bytecode, Mythril pode encontrar vulnerabilidades que podem ser obscurecidas no código-fonte ou até mesmo introduzidas pelo compilador. Sua abordagem matemática pode provar a existência de uma vulnerabilidade em um caminho de código específico. | **Performance e "Explosão de Estados"**: A execução simbólica é computacionalmente cara. Em contratos grandes e complexos, o número de caminhos a serem explorados pode "explodir", fazendo com que a análise seja muito lenta ou nunca termine. Isso pode limitar sua eficácia em projetos do mundo real. |
+| Mythril |**Categoria Principal**: DAST (Análise Simbólica / Execução Simbólica) complementar<br>**Relevância para Blockchain**: Alta para casos específicos<br>**Open Source**: Sim<br>**Licença**: Apache-2.0<br>**Comunidade Ativa**: Média<br> | **Análise Profunda e Independente do Compilador**: Por analisar o bytecode, Mythril pode encontrar vulnerabilidades que podem ser obscurecidas no código-fonte ou até mesmo introduzidas pelo compilador. Sua abordagem matemática pode provar a existência de uma vulnerabilidade em um caminho de código específico. | **Performance e "Explosão de Estados"**: A execução simbólica é computacionalmente cara. Em contratos grandes e complexos, o número de caminhos a serem explorados pode "explodir", fazendo com que a análise seja muito lenta ou nunca termine. Por isso, não deve ser usada como gate obrigatório da pipeline principal. |
 
 ### Análise Detalhada das Ferramentas DAST
 
@@ -222,7 +226,7 @@ Mythril é um ponto de partida melhor e mais simples para avaliar o valor da an�
 Mythril é uma ferramenta de análise de segurança que opera no bytecode da EVM, não no código-fonte Solidity. Ela utiliza execução simbólica para explorar matematicamente os caminhos que a execução de um contrato pode tomar. Ao fazer isso, ela procura por padrões de código que correspondem a vulnerabilidades conhecidas, como reentrância, integer overflows/underflows, delegação de chamadas desprotegida, entre outras.
 
 **Recomendação de Uso:**
-Mythril representa uma abordagem de análise fundamentalmente diferente e complementar ao SAST e ao Fuzzing. É crucial na PoC para avaliar seu desempenho em nossos contratos, a qualidade dos alertas gerados e como seus resultados se comparam e complementam os do Slither (SAST).
+Mythril representa uma abordagem de análise fundamentalmente diferente e complementar ao SAST e ao Fuzzing. Após revisão, ele **não deve ser tratado como ferramenta principal obrigatória da pipeline**, mas sim como recurso sob demanda para validar hipóteses específicas, analisar bytecode e complementar o Slither em cenários de maior risco. A ferramenta continua relevante para pesquisa e auditoria, mas sua execução em todo PR pode aumentar o tempo de feedback e gerar ruído operacional.
 
 ---
 ### Ferramentas DAST Descartadas
@@ -500,10 +504,11 @@ A toolchain principal foi selecionada para fornecer cobertura abrangente de segu
 
 | Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
 |----------|----------|----------|----------|
-| **Manticore** | **Categoria**: DAST (Análise Simbólica / Concólica) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Por ser uma API Python, permite a criação de scripts de análise altamente personalizados. | Manticore não é uma ferramenta para iniciantes. |
-| **Echidna** | **Categoria**: DAST (Fuzzing / Property-Based Testing) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
 | **Slither** | **Categoria**: SAST <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
-| **Mythril** | **Categoria**: SAST / DAST <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, pouco ativa <br/> **Licença**: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda. | Menos focado em SAST puro; comunidade menos ativa que Slither. |
+| **Echidna** | **Categoria**: DAST (Fuzzing / Property-Based Testing) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
+| **Foundry Fuzzing** | **Categoria**: DAST (Fuzzing) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: Apache-2.0 / MIT | Integrado ao framework Foundry e adequado para feedback rápido. | Menos especializado em campanhas longas de invariantes do que Echidna. |
+
+> **Nota de atualização:** Mythril e Manticore não fazem mais parte da toolchain principal obrigatória. Mythril fica como ferramenta complementar/sob demanda para análise simbólica e bytecode; Manticore fica como possibilidade futura de análise especializada, sem adoção neste momento.
 
 #### Análise Individual das Ferramentas
 
@@ -523,19 +528,19 @@ Configuração inicial recomendada baseada nas melhores práticas para Slither. 
 
 ---
 
-##### 2. Mythril (SAST / DAST)
+##### 2. Mythril (Complementar / sob demanda)
 
 **Justificativa da Seleção:**
-Atende aos critérios de pré-seleção estabelecidos. Solução open source com flexibilidade de customização. Comunidade ativa garantindo suporte e atualizações.
+Atende parcialmente aos critérios de pré-seleção por oferecer análise simbólica e inspeção de bytecode, mas foi reclassificado para uso complementar. A ferramenta continua útil para auditoria e investigação profunda, porém não deve compor o gate obrigatório da pipeline principal.
 
 **Papel na Toolchain:**
-Análise estática de código durante o desenvolvimento, integrada ao pipeline de CI/CD para detecção precoce de vulnerabilidades.
+Análise sob demanda para bytecode, contratos já implantados, caminhos simbólicos complexos e PRs de alto risco.
 
 **Integração Recomendada:**
-Integrar como pre-commit hook e step obrigatório no pipeline de CI/CD. Configurar para bloquear merges com vulnerabilidades críticas.
+Não integrar como pre-commit hook nem como step obrigatório em todo Pull Request. Executar manualmente, em jobs agendados (*nightly*) ou sob demanda quando a equipe de segurança identificar necessidade.
 
 **Configuração Inicial:**
-Configuração inicial recomendada baseada nas melhores práticas para Mythril. Ajustar regras conforme padrões de codificação da equipe.
+Configurar limites de profundidade e timeout para evitar execuções longas. Os resultados devem ser revisados manualmente antes de qualquer bloqueio de entrega.
 
 ---
 
@@ -555,19 +560,19 @@ Configuração inicial recomendada baseada nas melhores práticas para Echidna. 
 
 ---
 
-##### 4. Manticore (DAST (Análise Simbólica / Concólica))
+##### 4. Manticore (Possibilidade futura / análise especializada)
 
 **Justificativa da Seleção:**
-Atende aos critérios de pré-seleção estabelecidos. Solução open source com flexibilidade de customização. Comunidade ativa garantindo suporte e atualizações.
+Não compõe a toolchain principal neste momento. Apesar de ser tecnicamente poderoso, exige maior maturidade em execução simbólica/concólica e tende a demandar scripts e análise especializada.
 
 **Papel na Toolchain:**
-Análise dinâmica em ambiente de teste, simulando ataques e condições adversas antes do deploy em produção.
+Possibilidade futura para cenários específicos de auditoria ou pesquisa, caso a equipe precise de análises customizadas que não sejam atendidas por Foundry, Echidna, Slither ou Mythril sob demanda.
 
 **Integração Recomendada:**
-Executar em ambiente de staging antes de cada deploy. Integrar com testes automatizados para validação contínua.
+Não integrar na pipeline oficial neste momento. Reavaliar apenas após análise dedicada de custo operacional, maturidade da ferramenta e benefício real para os contratos do projeto.
 
 **Configuração Inicial:**
-Configuração inicial recomendada baseada nas melhores práticas para Manticore. Ajustar regras conforme padrões de codificação da equipe.
+Sem configuração inicial recomendada para a fase atual. Manter como item de estudo futuro.
 
 ---
 

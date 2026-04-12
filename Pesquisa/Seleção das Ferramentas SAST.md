@@ -59,7 +59,7 @@ Para pipelines modernas, o Slither suporta o formato **SARIF** [[1]](#ref-1)[[2]
     *   Documentação excelente e Wiki detalhada sobre cada detector.
     *   *Issues abertas:* Focadas em suporte a novas versões do Solidity e melhorias na integração com Foundry.
 
-## 2. Mythril [[4]](#ref-4)[[5]](#ref-5)
+## 2. Mythril (Uso Complementar) [[4]](#ref-4)[[5]](#ref-5)
 O Mythril [[4]](#ref-4)[[5]](#ref-5), mantido pela **ConsenSys Diligence**, é uma ferramenta de análise de segurança para contratos inteligentes baseada em Execução Simbólica (Symbolic Execution), análise de fluxo de controle e análise de taint. Diferente de scanners baseados em padrões (**AST**), o Mythril não lê apenas o código como um texto; ele tenta "executar" o contrato matematicamente. Ele utiliza a **Laser-EVM** [[4]](#ref-4), uma implementação customizada da Ethereum Virtual Machine, para percorrer os caminhos de execução do bytecode.
 
 ### 2.1. Execução Simbólica e SMT Solving
@@ -82,7 +82,7 @@ O Mythril organiza sua busca em módulos especializados:
 - **Mythril (Open-Source):** É o motor (CLI) que você integrará na pipeline. Ele é potente, mas consome recursos locais e tem limitações de profundidade de busca para evitar o problema de "explosão de caminhos".
 - **MythX (SaaS):** É uma API de nuvem que utiliza o Mythril junto com outros motores (Fuzzing e Verificação Estática). Para uma pipeline DevSecOps de baixo custo ou soberana, o foco deve ser o Mythril local via Docker.
 
-Observação: Mythril deixou de ser mantido pela ConsenSys, restando sobretudo a versão open source.
+Observação: embora o Mythril ainda tenha valor técnico, o release estável mais recente listado no GitHub é o **v0.24.8** [[6]](#ref-6). Além disso, a documentação oficial ainda indica instalação por PyPI com suporte a **Python 3.7-3.10** e uso via `pre-commit` [[4]](#ref-4). Isso sugere uma ferramenta madura e útil para investigação, mas menos alinhada ao ritmo de atualização esperado para um gate principal de pipeline em 2026.
 
 ## 2.4. Integração em Pipelines DevSecOps
 
@@ -94,6 +94,21 @@ Academicamente, a execução simbólica sofre com a escala. Quanto mais complexo
 - **Input:** Aceita arquivos `.sol` ou bytecode bruto.
 - **Output:** Suporta formatos JSON e **SARIF** [[4]](#ref-4), permitindo a integração com o painel de segurança do GitHub (GitHub Code Scanning), assim como o Slither.
 - **Dockerização:** A forma recomendada de uso em pipelines (ex: GitHub Actions ou GitLab CI) é através da imagem oficial `mythril/myth`, o que garante que o solver Z3 e as dependências da Laser-EVM estejam isolados.
+
+### 2.5. Decisão de Arquitetura: Mythril não será Gate Principal
+Para esta pipeline, o Mythril **não deve ser configurado como etapa obrigatória em todo Pull Request**. Ele passa a ser uma ferramenta de **análise complementar**, acionada manualmente, em execuções agendadas (*nightly*) ou em PRs de alto risco.
+
+**Motivo da decisão:** a execução simbólica é custosa, sofre com explosão de caminhos e pode gerar falsos positivos em caminhos matematicamente possíveis, mas pouco realistas no ambiente de produção. Como a página oficial do Mythril continua destacando análise por endereço, limite de transações e `--execution-timeout` [[4]](#ref-4), sua melhor aplicação no projeto é investigar contratos específicos, bytecode final e fluxos críticos, não bloquear todo ciclo de desenvolvimento.
+
+---
+
+## 3. Aderyn como Possibilidade Futura de SAST [[7]](#ref-7)
+O **Aderyn**, da Cyfrin, é um analisador estático de Solidity escrito em Rust, com suporte direto a projetos Foundry e Hardhat, geração de relatórios Markdown, JSON e SARIF, além de uma GitHub Action para CI [[7]](#ref-7). Ele **ainda não está aprovado para entrada no projeto**, mas deve permanecer registrado como possibilidade futura para ampliar cobertura e comparar achados.
+
+### 3.1. Critérios para Avaliação
+- **Uso proposto em teste:** executar localmente ou em branch experimental, sem bloquear Pull Requests.
+- **Critérios de decisão:** comparar cobertura, falsos positivos, tempo de execução, facilidade de CI e qualidade dos relatórios com o Slither.
+- **Motivo para manter como possibilidade:** o Aderyn tem foco explícito em integração com fluxo de desenvolvimento e CI, mas ainda precisa ser validado antes de qualquer adoção formal.
 
 ## 5. Avaliação Crítica (Análise Comparativa)
 
@@ -123,14 +138,12 @@ Outros:
 
 # Sugestão de Preenchimento para a Matriz de Decisão (Issue #4)
 
-| Critério | Slither | Mythril | SmartBugs |
+| Ferramenta | Papel Recomendado | Momento da Pipeline | Motivo |
 | :--- | :--- | :--- | :--- |
-| **Tipo de Análise** | Estática (AST/CFG) | Execução Simbólica | Framework de Orquestração |
-| **Velocidade** | Muito Alta | Média/Baixa | Baixa (devido ao Docker) |
-| **Facilidade CI/CD** | Excelente (Plug & Play) | Moderada (Requer ajuste de tempo) | Moderada (Requer Docker) |
-| **Falsos Positivos** | Baixo | Moderado | Depende da ferramenta usada |
-| **Profundidade** | Superficial/Intermediária | Profunda | Variável |
-| **Uso Recomendado** | **Obrigatório** em cada commit | **Recomendado** em PRs para Main | **Opcional** para auditoria completa |
+| **Slither** [[1]](#ref-1)[[2]](#ref-2)[[3]](#ref-3) | **Gate obrigatório** | Todo `push` e Pull Request | Rápido, maduro e adequado para feedback contínuo. |
+| **Aderyn** [[7]](#ref-7) | Possibilidade futura | Fora do gate oficial até avaliação | Pode ampliar cobertura, mas ainda precisa ser analisado antes de entrar no projeto. |
+| **Mythril** [[4]](#ref-4)[[5]](#ref-5)[[6]](#ref-6) | Complementar profundo | Manual, nightly ou PR crítico | Útil para bytecode e execução simbólica, mas pesado para gate diário. |
+| **SmartBugs** | Auditoria comparativa | Mensal ou pré-release | Orquestra múltiplas ferramentas, mas adiciona custo operacional. |
 
 ---
 
@@ -138,9 +151,10 @@ Outros:
 
 Para o projeto, a recomendação técnica é:
 
-1.  **Slither [[1]](#ref-1)[[2]](#ref-2)[[3]](#ref-3) como o "Gatekeeper" principal:** Deve rodar em todo `push`. Se o Slither falhar, a pipeline para imediatamente.
-2.  **Mythril [[4]](#ref-4)[[5]](#ref-5) como análise de profundidade:** Deve ser configurado para rodar apenas quando houver um *Pull Request* para a branch `main` ou `develop`, com um limite de tempo (timeout) de 10-15 minutos para não travar o fluxo.
-3.  **SmartBugs para Auditoria:** Não utilizá-lo na pipeline diária, mas sim como uma ferramenta de "Sanity Check" mensal ou antes de um deploy em produção, para comparar resultados entre diversas ferramentas.
+1.  **Slither [[1]](#ref-1)[[2]](#ref-2)[[3]](#ref-3) como o "Gatekeeper" principal:** deve rodar em todo `push` e Pull Request. Se o Slither falhar com severidade alta/crítica, a pipeline para imediatamente.
+2.  **Aderyn [[7]](#ref-7) como possibilidade futura:** não deve entrar no gate oficial neste momento. Deve ser analisado separadamente antes de qualquer adoção no projeto.
+3.  **Mythril [[4]](#ref-4)[[5]](#ref-5)[[6]](#ref-6) como análise sob demanda:** não será gate obrigatório. Deve ser usado em análise manual, execução noturna ou PRs de alto risco, especialmente quando houver necessidade de explorar bytecode, caminhos simbólicos ou contratos já implantados.
+4.  **SmartBugs para Auditoria:** não utilizá-lo na pipeline diária, mas sim como uma ferramenta de "Sanity Check" mensal ou antes de um deploy em produção, para comparar resultados entre diversas ferramentas.
 
 ## Bibliografia de Referência
 
@@ -149,3 +163,5 @@ Para o projeto, a recomendação técnica é:
 * <a id="ref-3"></a>**[3] Feist, J.; Grieco, G.; Groce, A. (2019).** *Slither: A Static Analysis Framework for Smart Contracts*. DOI: <https://doi.org/10.1109/WETSEB.2019.00008>
 * <a id="ref-4"></a>**[4] ConsenSys Diligence.** *Mythril GitHub Repository*. Disponível em: <https://github.com/ConsenSysDiligence/mythril>
 * <a id="ref-5"></a>**[5] Microsoft Research.** *Z3*. Disponível em: <https://www.microsoft.com/en-us/research/project/z3-3/>
+* <a id="ref-6"></a>**[6] ConsenSys Diligence.** *Mythril Releases*. Disponível em: <https://github.com/ConsenSysDiligence/mythril/releases>
+* <a id="ref-7"></a>**[7] Cyfrin.** *Aderyn GitHub Repository*. Disponível em: <https://github.com/Cyfrin/aderyn>

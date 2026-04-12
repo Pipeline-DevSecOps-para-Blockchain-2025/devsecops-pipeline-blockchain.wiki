@@ -50,6 +50,11 @@ Devido ao consumo de CPU, a estratégia recomendada para o projeto **DevSecOps 2
 
 ---
 
+## 1.6. Posicionamento Atual na Pipeline
+O Echidna continua recomendado como ferramenta de fuzzing de profundidade para propriedades e invariantes, mas não deve substituir os testes nativos do Foundry. O papel mais eficiente é atuar como etapa mais pesada em Pull Requests relevantes, branches principais ou execuções agendadas.
+
+**Motivo:** Foundry oferece feedback rápido dentro do fluxo de desenvolvimento, enquanto Echidna é mais adequado para campanhas de fuzzing longas e especializadas. Assim, a pipeline evita travar cada commit com testes caros, mas mantém uma camada de profundidade antes do merge ou release.
+
 ## 2. Fundamentos do Fuzzing no Echidna
 
 ### 2.1. Teste de Invariantes de Estado (Stateful Fuzzing)
@@ -100,11 +105,21 @@ Devido ao consumo de CPU, a estratégia recomendada para o projeto **DevSecOps 2
 | :--- | :--- | :--- | :--- | :--- |
 | **Echidna** [[1]](#ref-1)[[2]](#ref-2) | Fuzzing de Invariantes | Média | Moderada (Requer Solidity) | **Essencial** para lógica de negócio. |
 | **Foundry** [[4]](#ref-4)[[5]](#ref-5) | Fuzzing / Invariants | Muito Alta | Alta | **Essencial** para feedback rápido no CI. |
+| **Medusa** [[7]](#ref-7) | Fuzzing paralelo e coverage-guided | Alta | Moderada | **Possibilidade futura**, ainda pendente de análise. |
+| **Halmos** [[8]](#ref-8) | Symbolic testing para Foundry | Média/Baixa | Moderada | **Possibilidade futura**, ainda pendente de análise. |
+
+## Alternativas Modernas e Ferramentas Não Priorizadas
+- **Medusa [[7]](#ref-7):** alternativa moderna ao Echidna, com fuzzing paralelo, coleta de cobertura e geração mutacional de valores. No momento, fica registrada apenas como possibilidade futura; ainda precisa ser testada antes de qualquer decisão de adoção.
+- **Halmos [[8]](#ref-8):** ferramenta de symbolic testing para contratos EVM com frontend Solidity/Foundry. No momento, fica registrada apenas como possibilidade futura para propriedades críticas; ainda precisa ser analisada em comparação com Foundry, Echidna e Mythril.
+- **Manticore [[9]](#ref-9):** não deve ser priorizado em projeto novo, pois o próprio repositório declara que está em **maintenance mode**. Pode ser citado historicamente, mas não é recomendado como dependência principal de pipeline.
 
 ### Recomendação para sua Pipeline:
-Para o projeto "DevSecOps para Blockchain 2025", o foco deve ser na **dupla Foundry [[4]](#ref-4)[[5]](#ref-5) + Echidna [[1]](#ref-1)[[2]](#ref-2)**.
-1.  **Foundry [[4]](#ref-4)[[5]](#ref-5):** Para testes dinâmicos rápidos em cada commit (Fuzzing simples).
-2.  **Echidna [[1]](#ref-1)[[2]](#ref-2):** Para testes de estresse e invariantes em cada Pull Request (DAST de profundidade).
+Para o projeto "DevSecOps para Blockchain 2025", o foco deve continuar na **dupla Foundry [[4]](#ref-4)[[5]](#ref-5) + Echidna [[1]](#ref-1)[[2]](#ref-2)**. Medusa e Halmos ficam registrados apenas como possibilidades futuras, ainda pendentes de análise.
+
+1.  **Foundry [[4]](#ref-4)[[5]](#ref-5):** testes dinâmicos rápidos em cada commit, incluindo fuzzing simples e invariantes de baixa duração.
+2.  **Echidna [[1]](#ref-1)[[2]](#ref-2):** testes de estresse e invariantes em Pull Requests relevantes ou branches principais.
+3.  **Medusa [[7]](#ref-7):** não integrar por enquanto; avaliar futuramente como possível complemento ao Echidna em campanhas longas.
+4.  **Halmos [[8]](#ref-8):** não integrar por enquanto; avaliar futuramente para propriedades críticas que possam exigir symbolic testing.
 
 ## Bibliografia de Referência
 
@@ -114,3 +129,6 @@ Para o projeto "DevSecOps para Blockchain 2025", o foco deve ser na **dupla Foun
 * <a id="ref-4"></a>**[4] Foundry Docs.** *Fuzz Testing*. Disponível em: <https://getfoundry.sh/forge/advanced-testing/fuzz-testing/>
 * <a id="ref-5"></a>**[5] Foundry Docs.** *Invariant Testing*. Disponível em: <https://getfoundry.sh/forge/invariant-testing>
 * <a id="ref-6"></a>**[6] Building Secure Contracts.** *Slither Documentation*. Disponível em: <https://secure-contracts.com/program-analysis/slither/docs/src/>
+* <a id="ref-7"></a>**[7] crytic/medusa.** *GitHub Repository*. Disponível em: <https://github.com/crytic/medusa>
+* <a id="ref-8"></a>**[8] a16z/halmos.** *GitHub Repository*. Disponível em: <https://github.com/a16z/halmos>
+* <a id="ref-9"></a>**[9] Trail of Bits.** *Manticore GitHub Repository*. Disponível em: <https://github.com/trailofbits/manticore>

@@ -12,7 +12,7 @@
     - [2.2.2. Versão B: Fluxo Otimizado DevSecOps](#222-versão-b-fluxo-otimizado-devsecops-pre-deploy-forking)
     - [2.2. Ambientes de Execução](#22-ambientes-de-execução)
 - [3. Stack de Ferramentas de Segurança](#3-stack-de-ferramentas-de-segurança)
-    - [3.1. Análise Estática (SAST): Slither & Mythril](#31-análise-estática-sast-slither--mythril)
+    - [3.1. Análise Estática (SAST): Slither, Mythril sob demanda e ferramentas em avaliação](#31-análise-estática-sast-slither-mythril-sob-demanda-e-ferramentas-em-avaliação)
     - [3.2. Análise de Dependências (SCA) e SBOM: Trivy](#32-análise-de-dependências-sca-e-sbom-trivy)
     - [3.3. Análise Dinâmica (DAST) e Fuzzing](#33-análise-dinâmica-dast-e-fuzzing-foundry--echidna)
     - [3.4. Análise de Bytecode via Deep Learning](#34-análise-de-bytecode-via-deep-learning)
@@ -93,7 +93,7 @@ graph TD
     %% Estágio CI
     subgraph CI_Pipeline [Jenkins CI]
         D{Push / PR} --> E[SCA: Trivy]
-        E --> F[SAST: Slither & Mythril]
+        E --> F[SAST: Slither]
         F --> G[Análise de Bytecode: IA/DNN]
         G --> H{Security Gate: NIST 800-204D}
     end
@@ -142,7 +142,7 @@ graph TD
 
         C{Push / PR} --> D[SCA: Trivy]
 
-        D --> E[SAST: Slither & Mythril]
+        D --> E[SAST: Slither]
 
         E --> F[Bytecode Analysis: IA]
 
@@ -193,7 +193,7 @@ graph TD
 
 **Descrição das Etapas:**
 1.  **Pré-Commit:** O desenvolvedor executa linters e testes locais para garantir que erros básicos de sintaxe e lógica não subam para o repositório \[[11](#ref-11)\].
-2.  **SCA & SAST:** No momento do Pull Request, o pipeline valida a infraestrutura e dependências de build (SCA) e a lógica estática (SAST). Aqui, o **Slither** mapeia vulnerabilidades conhecidas, enquanto o **Mythril** utiliza execução simbólica para caminhos complexos \[[3](#ref-3)\]\[[13](#ref-13)\].
+2.  **SCA & SAST:** No momento do Pull Request, o pipeline valida a infraestrutura e dependências de build (SCA) e a lógica estática (SAST). Aqui, o **Slither** atua como gate obrigatório, enquanto o **Mythril** deixa de ser gate padrão e passa a ser acionado sob demanda para bytecode, caminhos simbólicos e PRs de alto risco \[[3](#ref-3)\]\[[13](#ref-13)\].
 3.  **Bytecode Analysis:** O pipeline inspeciona o bytecode compilado para garantir que o compilador Solidity não introduziu bugs de otimização ou vulnerabilidades de baixo nível \[[9](#ref-9)\].
 4.  **Security Gate:** Baseado nas normas do **NIST SP 800-204D**, o build é abortado se houver vulnerabilidades de severidade 'High' ou 'Critical' \[[5](#ref-5)\].
 5.  **Audit Trail:** Uma vez aprovado, o hash do relatório de sucesso é enviado para um contrato inteligente de auditoria, garantindo a integridade do processo de conformidade \[[7](#ref-7)\]\[[12](#ref-12)\].
@@ -214,7 +214,7 @@ A segregação de ambientes garante que ativos reais nunca sejam expostos a cód
 
 A eficácia desta arquitetura reside na "Defesa em Profundidade", onde cada ferramenta é configurada para capturar vulnerabilidades que as anteriores podem ignorar \[[3](#ref-3)\]\[[11](#ref-11)\].
 
-## 3.1. Análise Estática (SAST): Slither & Mythril
+## 3.1. Análise Estática (SAST): Slither, Mythril sob demanda e ferramentas em avaliação
 
 A análise estática é realizada em duas camadas complementares para maximizar a cobertura de detecção sem sacrificar a velocidade do pipeline \[[13](#ref-13)\].
 
@@ -222,9 +222,11 @@ A análise estática é realizada em duas camadas complementares para maximizar 
 
     - **Papel no RACI:** O Especialista em Segurança define os detectores ativos; o Desenvolvedor corrige os apontamentos antes do merge.
 
-- **Mythril (Execução Simbólica):** Enquanto o Slither busca padrões, o Mythril utiliza execução simbólica na Máquina Virtual Ethereum (EVM) para explorar caminhos lógicos complexos que poderiam levar ao roubo de fundos ou destruição do contrato \[[3](#ref-3)\] \[[11](#ref-11)\].
+- **Mythril (Execução Simbólica sob demanda):** O Mythril continua disponível para análise profunda, mas não será etapa obrigatória de todo Pull Request. Ele deve ser usado em execuções manuais, noturnas ou em PRs de alto risco, especialmente quando for necessário investigar bytecode final, contratos já implantados ou caminhos simbólicos complexos \[[3](#ref-3)\]\[[11](#ref-11)\].
 
-    - **Justificativa Técnica:** O Mythril é essencial para detectar falhas de lógica que não possuem um "padrão de código" fixo, mas que se manifestam apenas em estados específicos da rede \[[8](#ref-8)\].
+    - **Motivo da decisão:** A execução simbólica é computacionalmente cara, sofre com explosão de caminhos e tende a exigir calibração de timeout/profundidade. Em uma pipeline diária, isso aumenta latência e risco de falsos positivos; por isso, o Mythril passa a complementar o Slither em vez de bloquear o fluxo padrão \[[8](#ref-8)\].
+
+- **Ferramentas em avaliação:** Aderyn, Medusa e Halmos são possibilidades futuras, mas ainda não entram na arquitetura oficial. Elas devem ser analisadas separadamente quanto a cobertura, falsos positivos, tempo de execução, integração com CI e maturidade antes de qualquer decisão de adoção.
 
 
 ## 3.2. Análise de Dependências (SCA) e SBOM: Trivy
@@ -259,8 +261,8 @@ Como camada adicional de inovação e segurança, o pipeline integra uma anális
 | Categoria  | Ferramenta        | Método                 | Alvo                       |
 | ---------- | ----------------- | ---------------------- | -------------------------- |
 | **SAST**   | Slither           | Heurística / Padrões   | Código-fonte (.sol)        |
-| **SAST**   | Mythril           | Execução Simbólica     | Bytecode / EVM State       |
-| **SCA**    | Trivy             | Análise de CVEs        | Imagens Docker / Infra     |
+| **SAST**   | Mythril           | Execução Simbólica     | Bytecode / EVM State (sob demanda) |
+| **SCA**    | Trivy             | Análise de CVEs        | Dependências / Imagens Docker / Infra |
 | **SBOM**   | CycloneDX         | Documentação Normativa | Inventário de Infra \[[5](#ref-5)\] |
 | **DAST**   | Foundry / Echidna | Fuzzing de Invariantes | Fork de Rede (Privado)     |
 | **IA/DNN** | Custom Model      | Deep Learning          | Bytecode Opcodes \[[9](#ref-9)\]       |
