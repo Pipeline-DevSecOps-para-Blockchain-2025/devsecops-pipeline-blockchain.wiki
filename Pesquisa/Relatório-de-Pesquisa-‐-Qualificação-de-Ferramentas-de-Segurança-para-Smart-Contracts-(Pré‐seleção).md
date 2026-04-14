@@ -528,7 +528,7 @@ Configuração inicial recomendada baseada nas melhores práticas para Slither. 
 
 ---
 
-##### 2. Mythril (Complementar / sob demanda)
+##### 2. Mythril (SAST / DAST)
 
 **Justificativa da Seleção:**
 Atende parcialmente aos critérios de pré-seleção por oferecer análise simbólica e inspeção de bytecode, mas foi reclassificado para uso complementar. A ferramenta continua útil para auditoria e investigação profunda, porém não deve compor o gate obrigatório da pipeline principal.
