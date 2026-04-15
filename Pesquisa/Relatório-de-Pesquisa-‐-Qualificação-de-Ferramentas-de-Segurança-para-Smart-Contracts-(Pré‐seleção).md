@@ -6,7 +6,8 @@
 4. [Análise DAST](#análise-dast-dynamic-application-security-testing)
 5. [Análise SCA](#análise-sca-software-composition-analysis)
 6. [Ferramentas Complementares](#ferramentas-complementares)
-7. [Recomendações Finais](#recomendações-finais)
+7. [Atualização: Ferramentas em Avaliação](#atualização-ferramentas-em-avaliação)
+8. [Recomendações Finais](#recomendações-finais)
 
 ---
 # Relatório de Pesquisa - Qualificação de Ferramentas de Segurança para Smart Contracts
@@ -23,6 +24,8 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 
 > **Atualização de decisão sobre Mythril:** após revisão da maturidade operacional da ferramenta para uso contínuo em CI/CD, o **Mythril deixou de ser recomendado como gate obrigatório da toolchain principal**. Ele permanece registrado como ferramenta **complementar/sob demanda**, útil para análise simbólica, investigação de bytecode, contratos já implantados e PRs de alto risco. O motivo principal é que a execução simbólica é computacionalmente cara, sofre com explosão de caminhos e pode gerar falsos positivos ou atrasos excessivos quando executada em todo Pull Request.
 
+> **Atualização sobre novas ferramentas em avaliação:** foram adicionadas as ferramentas **Aderyn**, **Medusa** e **Halmos** ao radar técnico do projeto. Elas ainda **não entram na toolchain principal obrigatória**. Aderyn será avaliada como complemento SAST, Medusa como complemento DAST/fuzzing e Halmos como verificação simbólica/formal complementar. A análise detalhada foi registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
+
 ### A tabela com os dados de todas as ferramentas
 
 [Qualificação de Ferramentas de Mercado - Sheets](https://docs.google.com/spreadsheets/d/1A3YjpMJ7eNVRLu2vxVZcxbZUbcm7A-0m/edit?gid=1316685982#gid=1316685982)
@@ -37,13 +40,13 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 - **DAST (Análise Simbólica / Concólica) em avaliação futura**: Manticore
 
 #### Ferramentas Complementares
-- **SAST**: Securify v2.0, Semgrep, SonarQube, Horusec, Betterscan CE (Community Edition), HuskyCI, Solhint, Aderyn e Framework de Detecção baseado em GPT/LLM
+- **SAST**: Securify v2.0, Semgrep, SonarQube, Horusec, Betterscan CE (Community Edition), HuskyCI, Solhint, Aderyn, Mythril e Framework de Detecção baseado em GPT/LLM
 - **DAST / simbólica em avaliação**: Mythril, Manticore, Medusa e Halmos
 - **SCA**: NPM Audit, Trivy
 
 ### Próximos Passos
 
-As ferramentas selecionadas devem passar por uma fase de Prova de Conceito (PoC) para validação prática em ambiente de desenvolvimento de smart contracts.
+As ferramentas selecionadas devem passar por uma fase de Prova de Conceito (PoC) para validação prática em ambiente de desenvolvimento de smart contracts. Para Aderyn, Medusa e Halmos, a PoC deve comparar cobertura, tempo de execução, falsos positivos, integração com CI e qualidade dos relatórios antes de qualquer decisão de adoção.
 
 ---
 ## Metodologia
@@ -83,6 +86,14 @@ A análise estática de código é fundamental para identificar vulnerabilidades
 |----------|----------|----------|----------|
 | **Mythril** | **Categoria**: Análise simbólica complementar / sob demanda <br/> **Relevância**: Alta para bytecode e caminhos complexos <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, pouco ativa <br/> **Licença**: Apache-2.0 | Excelente em análise simbólica para encontrar casos de borda e investigar bytecode. | Não recomendado como gate obrigatório: execução pesada, risco de explosão de caminhos, falsos positivos e maior latência em PRs. |
 | **Slither** | **Categoria**: SAST <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Padrão da indústria, maior cobertura de vulnerabilidades Solidity. | Pode ser lento em projetos muito grandes; requer Python. |
+
+### Ferramentas SAST em Avaliação
+
+| Ferramenta | Características | Vantagem Principal | Desvantagem Principal |
+|----------|----------|----------|----------|
+| **Aderyn** | **Categoria**: SAST / Análise Estática de Smart Contracts <br/> **Relevância**: Alta para Solidity <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, ativa <br/> **Licença**: GPL-3.0 | Integração simples com projetos Foundry/Hardhat, geração de relatórios em Markdown/JSON/SARIF e suporte a uso em IDE/CI. | Ainda precisa ser comparada com Slither em cobertura, falsos positivos, maturidade dos detectores e aderência aos padrões do projeto. |
+
+> **Status:** Aderyn entra como possibilidade de complemento SAST, não como substituto do Slither e não como gate obrigatório nesta fase. A análise detalhada está registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
 
 ### Análise Detalhada das Ferramentas SAST
 
@@ -179,6 +190,7 @@ O fuzzing gera automaticamente entradas aleatórias ou semi-aleatórias para tes
 |----------|----------|----------|----------|
 | **Echidna** | **Categoria**: DAST (Fuzzing / Property-Based Testing) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: AGPL-3.0 | Ferramenta de fuzzing poderosa e agnóstica de framework. | Curva de aprendizado para escrever testes de propriedade. |
 | **Foundry Fuzzing** | **Categoria**: DAST (Fuzzing) <br/> **Relevância**: Altíssima <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, muito ativa <br/> **Licença**: Apache-2.0 / MIT | Perfeitamente integrado ao framework Foundry. | Embora poderoso, ele é mais focado em testes de fuzz "sem estado" ou com estado simples. |
+| **Medusa** | **Categoria**: DAST / Fuzzing de Smart Contracts em avaliação <br/> **Relevância**: Alta para Solidity/EVM <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, ativa <br/> **Licença**: AGPL-3.0 | Fuzzing paralelo e guiado por cobertura, com potencial para campanhas mais escaláveis. | Precisa de PoC para validar maturidade operacional, tempo de execução, cobertura e esforço de configuração no projeto. |
 
 
 ### Análise Simbólica
@@ -190,6 +202,9 @@ A análise simbólica explora sistematicamente os caminhos de execução do smar
 |----------|----------|----------|----------|
 | Manticore | **Categoria Principal**: DAST (Análise Simbólica / Concólica) <br>**Relevância para Blockchain**: Altíssima<br>**Open Source**: Sim<br>**Licença**: AGPL-3.0<br>**Comunidade Ativa**: Sim<br> | **Flexibilidade e Poder**: Por ser uma API Python, permite a criação de scripts de análise altamente personalizados. É possível programar cenários de ataque complexos, verificar propriedades customizadas e explorar interações entre múltiplos contratos de forma que ferramentas mais simples não conseguem. | **Complexidade e Curva de Aprendizagem**: Manticore não é uma ferramenta para iniciantes. Seu uso eficaz exige que o usuário escreva scripts Python e tenha um bom entendimento de como a execução simbólica funciona. A barreira de entrada é significativamente maior do que a do Mythril. |
 | Mythril |**Categoria Principal**: DAST (Análise Simbólica / Execução Simbólica) complementar<br>**Relevância para Blockchain**: Alta para casos específicos<br>**Open Source**: Sim<br>**Licença**: Apache-2.0<br>**Comunidade Ativa**: Média<br> | **Análise Profunda e Independente do Compilador**: Por analisar o bytecode, Mythril pode encontrar vulnerabilidades que podem ser obscurecidas no código-fonte ou até mesmo introduzidas pelo compilador. Sua abordagem matemática pode provar a existência de uma vulnerabilidade em um caminho de código específico. | **Performance e "Explosão de Estados"**: A execução simbólica é computacionalmente cara. Em contratos grandes e complexos, o número de caminhos a serem explorados pode "explodir", fazendo com que a análise seja muito lenta ou nunca termine. Por isso, não deve ser usada como gate obrigatório da pipeline principal. |
+| Halmos | **Categoria Principal**: Verificação Simbólica / Formal Verification complementar<br>**Relevância para Blockchain**: Alta para propriedades críticas em Solidity/EVM<br>**Open Source**: Sim<br>**Licença**: AGPL-3.0<br>**Comunidade Ativa**: Moderada/ativa<br> | **Reuso de testes existentes**: Permite reaproveitar testes Solidity/Foundry como especificações simbólicas, reduzindo o esforço de entrada em verificação formal. | **Custo e limitação de execução simbólica**: Pode exigir ajustes de bounds, solvers e triagem especializada; não deve ser tratado como DAST principal nem gate diário sem validação prévia. |
+
+> **Status:** Medusa e Halmos entram como ferramentas em avaliação. Medusa deve ser comparada com Foundry/Echidna em campanhas de fuzzing; Halmos deve ser avaliada em funções críticas e invariantes sensíveis, como camada complementar de verificação simbólica.
 
 ### Análise Detalhada das Ferramentas DAST
 
@@ -335,6 +350,18 @@ Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferram
 - **Utilitários de Desenvolvimento**: IDEs, plugins e extensões
 - **Ferramentas de Monitoramento**: Monitoramento em tempo real de contratos deployados
 - **Frameworks de Teste**: Bibliotecas especializadas em testes de segurança
+
+### Atualização: Ferramentas em Avaliação
+
+Além das ferramentas complementares já registradas, foram adicionadas três ferramentas modernas ao radar técnico do projeto. Esta inclusão tem caráter de **avaliação**, não de adoção final.
+
+| Ferramenta | Categoria | Papel Proposto | Ação |
+|----------|----------|----------|----------|
+| **Aderyn** | SAST | Complementar Slither em análise estática Solidity, relatórios e uso em IDE/CI. | Executar PoC comparando cobertura, falsos positivos e relatórios. |
+| **Medusa** | DAST / Fuzzing | Complementar Foundry/Echidna em fuzzing EVM, especialmente em campanhas escaláveis. | Executar PoC comparando tempo, cobertura e achados. |
+| **Halmos** | Verificação simbólica / formal | Reaproveitar testes Solidity/Foundry como especificações simbólicas para propriedades críticas. | Avaliar em funções sensíveis e invariantes de alto impacto. |
+
+Documento detalhado: [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
 
 ### Ferramentas Complementares Identificadas
 
@@ -510,6 +537,8 @@ A toolchain principal foi selecionada para fornecer cobertura abrangente de segu
 
 > **Nota de atualização:** Mythril e Manticore não fazem mais parte da toolchain principal obrigatória. Mythril fica como ferramenta complementar/sob demanda para análise simbólica e bytecode; Manticore fica como possibilidade futura de análise especializada, sem adoção neste momento.
 
+> **Nota sobre ferramentas recém-adicionadas:** Aderyn, Medusa e Halmos foram registradas como ferramentas em avaliação. Elas não alteram a toolchain principal recomendada nesta versão do relatório. A decisão de adoção deve ocorrer somente após PoC documentada, com comparação contra Slither, Foundry Fuzzing e Echidna.
+
 #### Análise Individual das Ferramentas
 
 ##### 1. Slither (SAST)
@@ -587,6 +616,8 @@ A toolchain selecionada oferece:
 ### Ferramentas Complementares
 
 As seguintes ferramentas foram identificadas como complementares à toolchain principal, oferecendo funcionalidades especializadas:
+
+Além de Solhint e Trivy, permanecem no radar técnico as ferramentas **Aderyn**, **Medusa** e **Halmos**, classificadas como candidatas em avaliação. Elas devem ser tratadas como possibilidades futuras e não como recomendações finais de implementação.
 
 ### Ferramentas Complementares Recomendadas
 
