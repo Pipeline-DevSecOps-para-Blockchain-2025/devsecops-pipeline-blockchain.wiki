@@ -344,6 +344,8 @@ Embora algumas ferramentas SCA tenham sido identificadas, elas apresentam limita
 
 Além das ferramentas principais de SAST, DAST e SCA, foram identificadas ferramentas complementares que oferecem funcionalidades específicas ou suporte adicional ao processo de desenvolvimento seguro de smart contracts.
 
+O detalhamento consolidado das ferramentas complementares por categoria está registrado em [Documentação das Ferramentas Complementares - SAST, DAST e SCA](Documentação%20das%20Ferramentas%20Complementares%20-%20SAST,%20DAST%20e%20SCA.md).
+
 ### Categorias de Ferramentas Complementares
 
 - **Ferramentas de Auditoria**: Suporte ao processo de auditoria manual
