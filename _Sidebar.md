@@ -7,6 +7,9 @@
   * [Seleção das Ferramentas SAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-SAST)
   * [Seleção das Ferramentas DAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-DAST)
   * [Seleção das Ferramentas SCA](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-SCA)
+  * [Análise da Ferramenta SmartBugs](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/An%C3%A1lise-da-Ferramenta-SmartBugs)
+  * [Ferramentas em Avaliação](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/An%C3%A1lise-das-Ferramentas-em-Avalia%C3%A7%C3%A3o---Aderyn%2C-Medusa-e-Halmos)
+  * [Ferramentas Complementares SAST, DAST e SCA](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Documenta%C3%A7%C3%A3o-das-Ferramentas-Complementares---SAST%2C-DAST-e-SCA)
   * [Slither](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Slither)
   * [Mythril](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Mythril)
   * Echidna
