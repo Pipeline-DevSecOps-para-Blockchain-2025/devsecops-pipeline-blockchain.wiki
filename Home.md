@@ -33,6 +33,9 @@ As principais decisões técnicas do projeto incluem:
 As justificativas detalhadas dessas escolhas estão documentadas nas seções específicas da Wiki.
 
 ## Navegação
+- **Fluxo do pipeline**
+  - [Fluxograma CI/CD Implementado](./Fluxograma-CI-CD-Implementado)
+
 - **Relatórios pré-projeto**
   - [Relatório de Pesquisa - Qualificação de Ferramentas de Segurança para Smart Contracts](./Relatório-de-Pesquisa-‐-Qualificação-de-Ferramentas-de-Segurança-para-Smart-Contracts-(Pré‐seleção))
   - [Relatório Comparativo - Imagens Docker para Toolchain de Segurança](./Relatório-Comparativo-‐-Imagens-Docker)
