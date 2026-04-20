@@ -637,34 +637,8 @@ Fluxo esperado:
 8. VictoriaMetrics coleta métricas.
 9. Grafana exibe dashboards de CI e segurança.
 
-## 14. Evidências Recomendadas para o Relatório Geral
 
-Para integrar esta documentação ao relatório geral do projeto, recomenda-se anexar:
-
-1. Print da tela inicial do Jenkins.
-2. Print da Organization Folder da organização GitHub.
-3. Print de uma execução da pipeline `poc-sast-dast-sca`.
-4. Console log com estágios de build, testes, Slither e Mythril.
-5. Print dos checks publicados no GitHub.
-6. Print do Grafana com métricas do Jenkins.
-7. Trecho do dashboard `ci-security-metrics`.
-8. Saída de `podman ps` mostrando Jenkins, dockerd, Grafana e VictoriaMetrics.
-9. Saída de `systemctl --user status jenkins`.
-10. Evidência do certificado TLS emitido.
-
-## 15. Pontos de Atenção e Próximos Ajustes
-
-1. **Docker-in-Docker privilegiado:** funcional para CI, mas deve ser monitorado e limitado a pipelines confiáveis.
-2. **Acesso anônimo no Jenkins:** a configuração atual concede permissões de leitura ao usuário anônimo; validar se isso é adequado para produção.
-3. **Segredos:** garantir que `secret_vars` permaneça protegido por Ansible Vault e que nenhum segredo seja publicado no relatório.
-4. **Backups:** documentar estratégia de backup para volumes `jenkins-home`, `grafana-data`, `victoriametrics-data` e cache do Docker.
-5. **Atualização de plugins:** definir rotina de atualização e validação dos plugins Jenkins.
-6. **Observabilidade de segurança:** confirmar se métricas da pipeline estão sendo enviadas para VictoriaMetrics e exibidas no dashboard.
-7. **Controle de acesso:** revisar usuários Jenkins, SSH keys e permissões administrativas.
-8. **TLS e DNS:** validar renovação automática do Certbot e redirects HTTP para HTTPS.
-9. **Recuperação de desastre:** documentar como recriar o host a partir de Ansible + Vault + volumes restaurados.
-
-## 16. Bibliografia
+## 14. Bibliografia
 
 [1] Jenkins. **Using Jenkins agents**. Disponível em: <https://www.jenkins.io/doc/book/using/using-agents/>. Acesso em: 20 abr. 2026.
 
