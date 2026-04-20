@@ -3,6 +3,8 @@
   * [Ferramentas de Segurança para Smart Contracts](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Relat%C3%B3rio-de-Pesquisa-%E2%80%90-Qualifica%C3%A7%C3%A3o-de-Ferramentas-de-Seguran%C3%A7a-para-Smart-Contracts-(Pr%C3%A9%E2%80%90sele%C3%A7%C3%A3o))
   * [Imagens Docker](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Relat%C3%B3rio-Comparativo-%E2%80%90-Imagens-Docker)
 * [Arquitetura e fluxo](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Documento-de-Arquitetura-DevSecOps)
+* Pipeline e Infraestrutura
+  * [Jenkins Server Config](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/pipeline/Documenta%C3%A7%C3%A3o-do-Jenkins-Server-Config)
 * Análise de Ferramentas
   * [Seleção das Ferramentas SAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-SAST)
   * [Seleção das Ferramentas DAST](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Sele%C3%A7%C3%A3o-das-Ferramentas-DAST)

@@ -40,6 +40,7 @@ As justificativas detalhadas dessas escolhas estão documentadas nas seções es
 - **Arquitetura**
   - [Documento de Arquitetura DevSecOps](./Documento-de-Arquitetura-DevSecOps)
   - [Arquitetura e Fluxo](Arquitetura-e-Fluxo)
+  - [Documentação do Jenkins Server Config](./pipeline/Documentação-do-Jenkins-Server-Config)
 
 - **Ferramentas de Análise**
   - [Seleção das Ferramentas SAST](./Seleção-das-Ferramentas-SAST)
