@@ -55,7 +55,6 @@ As justificativas detalhadas dessas escolhas estão documentadas nas seções es
   - [Slither (SAST)](Avaliação-de-Ferramenta-‐-Slither)
   - [Mythril (SAST/DAST)](Avaliação-de-Ferramenta-‐-Mythril)
   - [Echidna (Fuzz)](Avaliação-de-Ferramenta-‐-Echidna)
-  - [Manticore (Symbolic)](Avaliação-de-Ferramenta-‐-Manticore)
   - [Foundry (Fuzz)](Avaliação-de-Ferramenta-‐-Foundry)
 
 - **Gerenciamento do projeto**
