@@ -16,7 +16,6 @@
   * [Slither](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Slither)
   * [Mythril](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Avalia%C3%A7%C3%A3o-de-Ferramenta-%E2%80%90-Mythril)
   * Echidna
-  * Manticore
   * Foundry
 * Gerenciamento do projeto
   * [Stacks escolhidas](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/Stack-de-Tecnologia-do-Projeto)
