@@ -24,7 +24,7 @@ Este relatório apresenta uma análise abrangente de ferramentas pré-selecionad
 
 > **Atualização de decisão sobre Mythril:** após revisão da maturidade operacional da ferramenta para uso contínuo em CI/CD, o **Mythril deixou de ser recomendado como gate obrigatório da toolchain principal**. Ele permanece registrado como ferramenta **complementar/sob demanda**, útil para análise simbólica, investigação de bytecode, contratos já implantados e PRs de alto risco. O motivo principal é que a execução simbólica é computacionalmente cara, sofre com explosão de caminhos e pode gerar falsos positivos ou atrasos excessivos quando executada em todo Pull Request.
 
-> **Atualização sobre novas ferramentas em avaliação:** foram adicionadas as ferramentas **Aderyn**, **Medusa** e **Halmos** ao radar técnico do projeto. Elas ainda **não entram na toolchain principal obrigatória**. Aderyn será avaliada como complemento SAST, Medusa como complemento DAST/fuzzing e Halmos como verificação simbólica/formal complementar. A análise detalhada foi registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
+> **Atualização sobre novas ferramentas em avaliação:** foram adicionadas as ferramentas **Aderyn**, **Medusa** e **Halmos** ao radar técnico do projeto. Elas ainda **não entram na toolchain principal obrigatória**. Aderyn será avaliada como complemento SAST, Medusa como complemento DAST/fuzzing e Halmos como verificação simbólica/formal complementar. A análise detalhada foi registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/An%C3%A1lise-das-Ferramentas-em-Avalia%C3%A7%C3%A3o---Aderyn%2C-Medusa-e-Halmos).
 
 ### A tabela com os dados de todas as ferramentas
 
@@ -93,7 +93,7 @@ A análise estática de código é fundamental para identificar vulnerabilidades
 |----------|----------|----------|----------|
 | **Aderyn** | **Categoria**: SAST / Análise Estática de Smart Contracts <br/> **Relevância**: Alta para Solidity <br/> **Open Source**: Sim <br/> **Comunidade**: Sim, ativa <br/> **Licença**: GPL-3.0 | Integração simples com projetos Foundry/Hardhat, geração de relatórios em Markdown/JSON/SARIF e suporte a uso em IDE/CI. | Ainda precisa ser comparada com Slither em cobertura, falsos positivos, maturidade dos detectores e aderência aos padrões do projeto. |
 
-> **Status:** Aderyn entra como possibilidade de complemento SAST, não como substituto do Slither e não como gate obrigatório nesta fase. A análise detalhada está registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
+> **Status:** Aderyn entra como possibilidade de complemento SAST, não como substituto do Slither e não como gate obrigatório nesta fase. A análise detalhada está registrada em [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/An%C3%A1lise-das-Ferramentas-em-Avalia%C3%A7%C3%A3o---Aderyn%2C-Medusa-e-Halmos).
 
 ### Análise Detalhada das Ferramentas SAST
 
@@ -363,7 +363,7 @@ Além das ferramentas complementares já registradas, foram adicionadas três fe
 | **Medusa** | DAST / Fuzzing | Complementar Foundry/Echidna em fuzzing EVM, especialmente em campanhas escaláveis. | Executar PoC comparando tempo, cobertura e achados. |
 | **Halmos** | Verificação simbólica / formal | Reaproveitar testes Solidity/Foundry como especificações simbólicas para propriedades críticas. | Avaliar em funções sensíveis e invariantes de alto impacto. |
 
-Documento detalhado: [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](Análise%20das%20Ferramentas%20em%20Avaliação%20-%20Aderyn,%20Medusa%20e%20Halmos.md).
+Documento detalhado: [Análise das Ferramentas em Avaliação - Aderyn, Medusa e Halmos](https://github.com/Pipeline-DevSecOps-para-Blockchain-2025/devsecops-pipeline-blockchain/wiki/An%C3%A1lise-das-Ferramentas-em-Avalia%C3%A7%C3%A3o---Aderyn%2C-Medusa-e-Halmos).
 
 ### Ferramentas Complementares Identificadas
 
